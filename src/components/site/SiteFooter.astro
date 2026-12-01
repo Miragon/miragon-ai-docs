@@ -1,15 +1,17 @@
 ---
 // The site footer on every page (layouts/Website.astro), the 404 included:
-// Lifecycle and Tools columns from data/lifecycle.ts, then the legal row. German DDG §5 requires
+// Lifecycle and Tools columns from data/lifecycle.ts, the Miragon column
+// (consulting and trainings on miragon.io) from data/nav.ts, then the legal row. German DDG §5 requires
 // the Impressum, and GDPR Art. 13 the privacy policy, reachable from every
 // page. The legal row's text and links are those of the VitePress
 // LegalFooter.
 import { PHASES, TOOLS } from "../../data/lifecycle"
-import { LEGAL } from "../../data/nav"
+import { COMPANY, LEGAL } from "../../data/nav"
 
 const columns = [
   { title: "Lifecycle", links: PHASES.map((phase) => ({ name: phase.name, url: phase.link })) },
   { title: "Tools", links: TOOLS.map((tool) => ({ name: tool.name, url: tool.link })) },
+  { title: "Miragon", links: COMPANY, external: true },
 ]
 ---
 
@@ -22,7 +24,13 @@ const columns = [
           <ul>
             {column.links.map((link) => (
               <li>
-                <a href={link.url}>{link.name}</a>
+                {column.external ? (
+                  <a href={link.url} target="_blank" rel="noopener noreferrer">
+                    {link.name}
+                  </a>
+                ) : (
+                  <a href={link.url}>{link.name}</a>
+                )}
               </li>
             ))}
           </ul>
