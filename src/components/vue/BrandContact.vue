@@ -124,23 +124,40 @@
 import { onBeforeUnmount, onMounted, ref } from "vue"
 
 const CALENDLY_URL = "https://calendly.com/miragon-ai/miragon-ai-discovery-call"
-// Calendly embed colours (6-digit hex, no "#") ← CI tokens, so the embed
-// follows a token update without a second copy of the values here. The
-// primary stays white: Calendly draws bookable dates in the primary on a tint
-// of itself, which no CI accent clears at WCAG AA there (--cd-gruen 4.1:1,
-// --cd-blau-hell 3.5:1).
+// Calendly embed colours ← CI tokens, so the embed follows a token update
+// without a second copy of the values here. The primary stays white: Calendly
+// draws bookable dates in the primary on a tint of itself, which no CI accent
+// clears at WCAG AA there (--cd-gruen 4.1:1, --cd-blau-hell 3.5:1).
 const CALENDLY_COLORS = {
   background_color: "--cd-schwarz",
   text_color: "--cd-weiss",
   primary_color: "--cd-weiss",
 } as const
 
+/**
+ * A token's colour as the 6-digit hex (no "#") Calendly takes, or null when
+ * the token is not a hex colour. The token file writes #FFFFFF, but the
+ * production build minifies that to #fff, and getComputedStyle hands back
+ * the minified text: only accepting six digits dropped text_color and
+ * primary_color from the live URL (issue #30). So #rgb and #rgba expand,
+ * #rrggbbaa loses its alpha, which Calendly cannot take.
+ */
+function calendlyHex(value: string): string | null {
+  const match = /^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(value.trim())
+  if (!match) return null
+  const hex = match[1].toLowerCase()
+  const long = hex.length <= 4 ? [...hex].map((digit) => digit + digit).join("") : hex
+  return long.slice(0, 6)
+}
+
 function calendlyUrl(el: HTMLElement): string {
   const style = getComputedStyle(el)
   const params = new URLSearchParams()
   for (const [param, token] of Object.entries(CALENDLY_COLORS)) {
-    const hex = style.getPropertyValue(token).trim().replace(/^#/, "")
-    if (/^[0-9a-f]{6}$/i.test(hex)) params.set(param, hex.toLowerCase())
+    const hex = calendlyHex(style.getPropertyValue(token))
+    if (hex) params.set(param, hex)
+    else if (import.meta.env.DEV)
+      console.warn(`Calendly ${param}: ${token} is not a hex colour, Calendly uses its default`)
   }
   const query = params.toString()
   return query ? `${CALENDLY_URL}?${query}` : CALENDLY_URL
