@@ -5,7 +5,7 @@ eyebrow: { phase: Implement, link: /implement/ }
 hero:
   name: Solution templates
   text: Your own MCP server, engine tools included.
-  tagline: pulse-starter, a GitHub template for developers, brings Pulse's modules for Camunda 7, CIB seven and Operaton, plus room for your own modules, such as your ERP.
+  tagline: pulse-starter, a GitHub template for developers, brings Pulse's engine module for Camunda 7, CIB seven and Operaton, plus room for your own modules, such as your ERP.
   actions:
     - theme: brand
       text: Get started
@@ -25,13 +25,14 @@ artefact:
     - cont: "  --private --clone"
     - cmd: cd my-mcp-server
     - cmd: pnpm install
-    - { out: "Done in 52.7s using pnpm v10.32.1", tone: dim }
+    - out: Done in 4.5s using pnpm v10.32.1
+      tone: dim
     - cmd: cp .env.example .env
     - cmd: pnpm dev
-    - { out: "[mcp-use] dev server ready", tone: ok }
-    - out: "  ➜ MCP endpoint:  http://localhost:8400/mcp"
-    - out: "  ➜ Inspector:     http://localhost:8400/mcp/inspector"
-    - note: engine and analytics are in
+    - out: ". dev:server: [acme-mcp] Toolsets: engine:read-only (default without OAuth), notes (no toolsets)"
+    - out: ". dev:server: [acme-mcp] Listening on http://127.0.0.1:8400/mcp"
+      tone: ok
+    - note: open the MCP Inspector at the URL it prints
     - note: add yours, in a second terminal
     - cmd: cp -R modules/mcp-notes modules/mcp-erp
 compare:
@@ -47,17 +48,17 @@ compare:
   after:
     title: With pulse-starter
     items:
-      - engine_* and analytics_* tools with widgets, from Pulse's modules
-      - A copy of the example module mcp-notes, next to the engine modules
+      - engine_* tools with widgets, from Pulse's engine module
+      - A copy of the example module mcp-notes, next to the engine module
       - Guard tests in server/test/ that fail when a wiring step is missing
       - CLAUDE.md and three Claude Code skills, create-module among them
-      - OAuth with Keycloak, Auth0, WorkOS, Better Auth or Convex, engine tools start read-only without it
+      - OAuth with Keycloak, Microsoft Entra ID, ADFS, Okta, Auth0 and others; without it, engine tools start read-only
       - A Docker image with a health check, /health/live, /health/ready and /metrics
 steps:
   - title: Create
     text: Use the template on GitHub or with gh repo create. Everything installs from the public npm registry, without credentials.
   - title: Run
-    text: pnpm dev serves MCP on port 8400 with an inspector. The example widget renders without an engine or any other system. For the engine tools, docker compose up -d starts a CIB seven try-out engine on localhost:8410.
+    text: pnpm dev serves MCP on port 8400 and starts the official MCP Inspector beside it. The example widget renders without an engine or any other system. For the engine tools, docker compose up -d starts a CIB seven try-out engine on localhost:8410.
   - title: Add your system
     text: Copy modules/mcp-notes into a module for your ERP. The create-module skill walks your coding agent through the wiring.
   - title: Ship
@@ -75,10 +76,10 @@ skills:
 status:
   - icon: refresh
     title: Synced on every Pulse release
-    text: pulse-starter mirrors templates/composed-server and syncs once install, build and tests pass against the public npm registry and its Docker image builds. Each sync then tags the mirror commit with the Pulse version and publishes a release there, the first at v0.27.0.
+    text: pulse-starter mirrors templates/composed-server and syncs once install, build and tests pass against the public npm registry and its Docker image builds. Each sync then tags the mirror commit with the Pulse version and publishes a release there, the first at v0.27.0. A repository you create from the template does not update itself.
   - icon: package
     title: Pre-1.0 packages
-    text: The starter pins the @miragon/pulse-* packages at 0.27.0. Pulse released seven minor versions from 16 October to 6 November 2026, five of them with breaking changes, and has no upgrade guide.
+    text: The starter pins the @miragon/pulse-* packages at 0.36.0. Since the starter's first release, v0.27.0 on 6 November 2026, Pulse released nine minor versions, seven of them with breaking changes, and has no upgrade guide.
 proof:
   - icon: github
     title: templates/composed-server
@@ -90,8 +91,8 @@ proof:
     link: https://miragon.github.io/pulse/mcp/build-your-own
   - icon: play
     title: Pulse playground
-    text: An MCP endpoint without login, running the stock Pulse server built from the same @miragon/pulse-* modules, read-only.
-    link: https://pulse-playground.miragon.ai/mcp
+    text: "Add https://pulse-playground.miragon.ai/mcp to your MCP client, no login needed. It runs the stock Pulse server with the same engine module, read-only."
+    link: https://miragon.github.io/pulse/mcp/getting-started#connect-your-claude-in-30-seconds
   - icon: package
     title: pulse-engine-connector on npm
     text: "@miragon/pulse-engine-connector, the engine module the starter composes."
@@ -111,7 +112,7 @@ fits:
     link: /execute/
   - eyebrow: Stock server
     title: Pulse
-    text: Your server has the same engine_* and analytics_* tools as Pulse, plus your own. You use it the way you use Pulse.
+    text: Your server has the same engine_* tools as Pulse, plus your own. You use it the way you use Pulse.
     link: /tools/pulse/
   - eyebrow: Same engine API
     title: Pulse CLI
@@ -127,7 +128,7 @@ fits:
   <CompareCards before={frontmatter.compare.before} after={frontmatter.compare.after} />
 </PageSection>
 
-<PageSection align="center" eyebrow="How it works" title="From the template to a server with your own module" intro="pulse-starter builds on mcp-use and contains no process automation code such as job workers or a BPMN project. Your team decides which systems the server may reach and reviews the module code.">
+<PageSection align="center" eyebrow="How it works" title="From the template to a server with your own module" intro="pulse-starter builds on the official MCP TypeScript SDK and contains no process automation code such as job workers or a BPMN project. Your team decides which systems the server may reach and reviews the module code.">
   <StepList items={frontmatter.steps} />
 </PageSection>
 
@@ -142,7 +143,7 @@ Everything also works by hand. `CLAUDE.md` is the compact architecture reference
   <PillButton href="https://github.com/Miragon/pulse-starter#quickstart" label="Get started" />
 </PageSection>
 
-<PageSection tone="tint" eyebrow="Status" title="Where the template stands on 6 November 2026" intro="Pulse is the MCP server from the repo Miragon/pulse. pulse-starter is at Pulse v0.27.0, released 2026-11-06, and public under the MIT licence. The try-out engine in its compose.yaml records no metrics and comes without Prometheus, so it serves the engine tools only.">
+<PageSection tone="tint" eyebrow="Status" title="Where the template stands on 5 December 2026" intro="Pulse is the MCP server from the repo Miragon/pulse. pulse-starter is at Pulse v0.36.0, released 2026-12-04, and public under the MIT licence.">
   <FeatureList items={frontmatter.status} />
 
 Pulse's [changelog](https://github.com/Miragon/pulse/blob/main/CHANGELOG.md) lists each breaking change, and each [release of pulse-starter](https://github.com/Miragon/pulse-starter/releases) names its Pulse release and links that changelog.
@@ -157,6 +158,8 @@ Pulse's [changelog](https://github.com/Miragon/pulse/blob/main/CHANGELOG.md) lis
   <CardGrid items={frontmatter.fits} />
 
 Models from [designIQ](/tools/design-iq/) or [bpmn-cli](/tools/bpmn-cli/) reach the server only through the engine, where tools such as `engine_get_process_definition_xml` read them. With the `engine:admin` toolset and `ENGINE_ALLOW_DEPLOYMENTS=true`, the assistant can deploy BPMN and DMN itself.
+
+For a live page in claude.ai, Pulse has a second template, [`templates/claude-artifact`](https://miragon.github.io/pulse/mcp/claude-artifacts): the page reads your engine through Pulse, or charts what a read-only tool of your own server answers.
 
 </PageSection>
 

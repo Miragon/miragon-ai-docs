@@ -1,24 +1,27 @@
 ---
 title: analyzr
-description: analyzr shows which processes you have and how they connect. It brings your BPMN models from engines, BPM suites and modelling tools into one landscape, AI agents propose the links, and your team decides.
+description: analyzr shows which processes you have and how they connect. It brings the BPMN files of your engine projects, BPM suites and modelling tools into one landscape, AI agents propose the links, and your team decides.
 eyebrow: { phase: Analyse, link: /analyse/ }
 hero:
   name: analyzr
   text: Which processes do you have, and how do they connect?
-  tagline: analyzr brings your process models from engines, BPM suites and modelling tools into one landscape. AI agents propose how the processes connect, your team decides, and you see what a change affects before you make it.
+  tagline: analyzr brings the process models of your engine projects, BPM suites and modelling tools into one landscape. AI agents propose how the processes connect, your team decides, and you see what a change affects before you make it.
   actions:
     - theme: brand
       text: Try the demo
       link: https://analyzr-demo.fly.dev/projects/nordwind-handel/review
+    - theme: alt
+      text: GitHub
+      link: https://github.com/Miragon/analyzr
     - theme: alt
       text: Talk to us
       link: /#contact
 artefact:
   type: screenshot
   src: /screens/analyzr-review.jpg
-  alt: "analyzr's review screen: on the left a Camunda 7 model with the message throw 'Rechnung versendet', on the right a Camunda 8 model with the message catch 'Invoice sent', and a side panel with the proposed message link at 73% confidence, its rationale, evidence and origin."
-  url: analyzr-demo.fly.dev/projects/nordwind-handel/review/rel_01M4QR6HPTKSC1A8SZB96GM609
-  caption: "The review screen of the read-only demo (the UI is in German). A message link from a Camunda 7 model to a Camunda 8 model, proposed at 73% confidence by the demo's simulation agent, which runs without an LLM."
+  alt: "analyzr's review screen: on the left the model Rechnungsstellung with the message throw event 'Rechnung versendet' marked Von, on the right the model Order handling with the message start event 'Invoice sent' marked Nach, and a side panel with the proposed message link at 73%, its rationale, its two pieces of evidence and its history, one proposal by agent-sim."
+  url: analyzr-demo.fly.dev/projects/nordwind-handel/review/rel_01M8Y1NK7KTTQXXYQJGCFKYZYS
+  caption: "The review screen of the read-only demo (the UI is in German), taken on 5 December 2026. A message link from a Camunda 7 model to a Camunda 8 model, proposed at 73% confidence by the demo's simulation agent, which runs without an LLM."
 compare:
   before:
     title: Today
@@ -38,36 +41,36 @@ sources:
   - icon: check-circle
     eyebrow: Works today
     title: Camunda 7 and Camunda 8
-    text: Upload BPMN files or whole folders in the browser, or push them with the CLI or REST. Models from CIB seven and Operaton come in the same way.
+    text: Upload BPMN files or whole folders in the browser, or push them with the CLI or REST. CIB seven models read as Camunda 7. A model in the operaton namespace counts as one without an engine, so its calls arrive as proposals.
   - icon: package
     eyebrow: BPMN export, not tested yet
-    title: Flowable, Signavio and other BPM suites
-    text: They export BPMN 2.0, and analyzr reads the links standard BPMN carries. We have not tested their exports yet.
+    title: Signavio, ARIS, Flowable and other BPM suites
+    text: They export BPMN 2.0, and analyzr reads the links standard BPMN carries. The analyzr-integrate plugin for Claude Code turns a Signavio, ARIS, ADONIS or Bizagi export into an import bundle with stable model keys. Its notes on these exports are not checked against real exports yet.
   - icon: file
-    eyebrow: Via designIQ
-    title: Visio, draw.io, Word, Confluence
-    text: designIQ's import-process skill drafts a BPMN model from them. Your team checks the draft before it goes in.
+    eyebrow: Via designIQ or analyzr-integrate
+    title: Visio, draw.io, Word, Confluence, pictures
+    text: designIQ's import-process skill drafts a BPMN model from them, and your team checks the draft. With analyzr-integrate your agent writes a converter for Visio or ARIS files, which you approve before it runs, or reads pictures and PDFs. analyzr marks these models as converted or AI-reconstructed.
     link: /tools/design-iq/
     linkText: About designIQ
   - icon: users
     eyebrow: Via designIQ
     title: Interviews
-    text: designIQ's capture-process skill turns an interview with the process owner into a BPMN model.
+    text: designIQ's capture-process skill turns an interview with the process owner into a BPMN model. analyzr-integrate's interview-guide skill turns analyzr's open questions into the guide for that interview.
     link: /tools/design-iq/
     linkText: About designIQ
   - icon: plug
-    eyebrow: Planned
+    eyebrow: Deferred, not built
     title: Direct connectors
-    text: Reading models straight from your engines, the Camunda Web Modeler or a Git repository is planned, not built.
+    text: analyzr reads the files you bring. Pulling models straight from your engines, the Camunda Web Modeler, a Git repository or the Signavio and ARIS APIs is not built, and analyzr defers it for now.
 steps:
   - title: Import
-    text: Bring in BPMN 2.0 files (.bpmn, .bpmn2, .bpmn20.xml) or whole folders in the browser, or with the CLI or REST. The folder path becomes the model key.
+    text: Bring in BPMN 2.0 files (.bpmn, .bpmn2, .bpmn20.xml, .xml) or whole folders in the browser, or with the CLI or REST, with a preview of what the import changes. The folder path becomes the model key.
   - title: Extract
-    text: Code without an LLM reads calls, messages, signals, start and end events. It accepts call activities that point to exactly one process and proposes identical message and signal names.
+    text: Code without an LLM reads calls, messages, signals, start and end events. It accepts a call activity that points to exactly one process if your team uploaded the Camunda 7 or 8 model. From any other model such a call arrives as a proposal, like identical message and signal names.
   - title: Propose
     text: AI agents in your MCP client judge the remaining candidate pairs with confidence, rationale and evidence. They also propose a value chain step for each process.
   - title: Decide
-    text: Your team sees both models side by side in bpmn-js and accepts, rejects, holds or corrects each proposal.
+    text: Your team sees both models side by side in bpmn-js and accepts, rejects, holds or corrects each proposal. It answers an open question by acting on it, for example with a link, a placement or a missing call target.
 roles:
   - icon: user-check
     title: Agents never decide
@@ -88,12 +91,12 @@ landscape:
   - icon: map
     title: Value chain placements
     text: Each process on its step of your value chain. You draw the chain in the browser or import it as a .vc.json file.
-  - icon: warning
-    title: Findings
-    text: Gaps such as unresolved calls or processes without a value chain step.
+  - icon: question
+    title: Open questions
+    text: What keeps analyzr from linking more, such as a call without a target, a message without a partner or a process without a value chain step. Answer them in the browser or export them as Markdown or CSV for your process owners.
   - icon: history
     title: Revisions
-    text: A changed model becomes a new revision. Agents see it again only if its facts changed, and your decisions stay unless an endpoint's meaning changed.
+    text: A changed model becomes a new revision. Agents see it again only if its facts changed, and your decisions stay unless an endpoint's meaning changed. Values your team fills in stay through re-imports while the source leaves the field as it was, and go out as corrected BPMN with a change list for your modelling tool.
   - icon: plug
     title: REST and MCP
     text: The landscape goes out over REST (OpenAPI 3.1) and to your agents over MCP read tools.
@@ -101,30 +104,40 @@ landscape:
     title: Value chain file
     text: The value chain goes out as a .vc.json file in the format of the public Value Chain Modeler.
 status:
-  - icon: lock
-    title: Private repository
-    text: The source (MIT licence) sits in a private repository for now. No release, image or package is published.
+  - icon: github
+    title: Public source, no release yet
+    text: The source is public on GitHub under the MIT licence. There is no release, tag, image or package yet, so you build analyzr from a checkout.
   - icon: server
     title: Local mode only
     text: analyzr runs with one owner on 127.0.0.1.
   - icon: globe
     title: German only
-    text: The web UI is German only, and the agent procedure asks for rationales in German.
+    text: The web UI is German only, and the agent procedures ask for rationales in German.
   - icon: play
     title: A simulated demo
-    text: The demo's proposals come from a simulation agent without an LLM. They show the workflow, not the quality of a model, and we have not published numbers on proposal quality yet.
+    text: The demo's proposals come from a simulation agent without an LLM. They show the workflow, not the quality of a model. The eval reports in the repository score only this simulation agent, with no run of a real model yet.
+  - icon: puzzle
+    title: Integration toolkit in progress
+    text: The analyzr-integrate plugin's notes on Signavio, ARIS, ADONIS, Bizagi and Visio exports are not checked against real exports yet. Fact sheets and BPMN drafts from interview transcripts are not built.
+  - icon: network
+    title: No network map yet
+    text: Relations show per model and in lists. A map of the whole relation network is not built.
 proof:
   - icon: monitor
     title: Read-only demo
-    text: Two synthetic landscapes with their value chains, proposals and review screens. No login needed.
+    text: Two synthetic landscapes with their value chains, proposals, open questions and review screens. No login needed.
     link: https://analyzr-demo.fly.dev
+  - icon: github
+    title: Miragon/analyzr
+    text: The source under the MIT licence, with the Docker Compose quick start, the two Claude Code plugins and the eval reports on the synthetic landscapes.
+    link: https://github.com/Miragon/analyzr
   - icon: file-code
     title: REST API description
-    text: OpenAPI 3.1, served by the demo, with the routes for the landscape, relations, findings and value chains.
+    text: OpenAPI 3.1, served by the demo, with the routes for the landscape, relations, open questions and value chains.
     link: https://analyzr-demo.fly.dev/api/v1/openapi.json
   - icon: github
     title: modelers/value-chain
-    text: The Value Chain Modeler in Miragon/modeler-suite, the public editor for the .vc.json format, at 0.7.1. analyzr pins the format packages at 0.3.0, and we have not verified that files move between the two without loss.
+    text: The Value Chain Modeler in Miragon/modeler-suite, the public editor for the .vc.json format. analyzr pins the format packages at 0.3.0 (npm has 0.7.3 of the schema model and 0.11.1 of the renderer), and we have not verified that files move between the two without loss.
     link: https://github.com/Miragon/modeler-suite/tree/main/modelers/value-chain
 fits:
   - eyebrow: Phase
@@ -161,7 +174,7 @@ fits:
   <CardGrid items={frontmatter.sources} />
 </PageSection>
 
-<PageSection tone="tint" align="center" eyebrow="How it works" title="From scattered models to a reviewed map" intro="analyzr reads models that already exist. It does not mine event logs, read runtime data from your engines or generate BPMN.">
+<PageSection tone="tint" align="center" eyebrow="How it works" title="From scattered models to a reviewed map" intro="analyzr reads models that already exist. It does not mine event logs or read runtime data from your engines, and a model converted from another format or reconstructed from a picture keeps a mark that says so.">
   <StepList items={frontmatter.steps} />
 </PageSection>
 
@@ -173,20 +186,23 @@ fits:
   <FeatureList items={frontmatter.roles} />
 </PageSection>
 
-<PageSection id="get-started" eyebrow="Get started" title="Open the demo in your browser" intro="Nothing to install and no login. The demo project nordwind-handel is a synthetic landscape of 31 models for Camunda 7 and Camunda 8. The demo stops when idle, so the first request can take a few seconds.">
-  <PillButton href="https://analyzr-demo.fly.dev/projects/nordwind-handel/review" label="Open the demo" />
+<PageSection id="get-started" eyebrow="Get started" title="Open the demo in your browser" intro="Nothing to install and no login: the demo project nordwind-handel is a synthetic landscape of 31 models for Camunda 7 and Camunda 8, and the demo stops when idle, so the first request can take a few seconds. To run analyzr on your own models, the quick start in its README builds it with Docker Compose.">
+  <div class="pills">
+    <PillButton href="https://analyzr-demo.fly.dev/projects/nordwind-handel/review" label="Open the demo" />
+    <PillButton href="https://github.com/Miragon/analyzr#quick-start-docker" label="Run it with Docker" />
+  </div>
 </PageSection>
 
-<PageSection tone="tint" eyebrow="Status" title="Where analyzr stands on 14 October 2026" intro="analyzr 0.1.0-alpha.0 is an early alpha, and the public demo runs the same version.">
+<PageSection tone="tint" eyebrow="Status" title="Where analyzr stands on 5 December 2026" intro="analyzr 0.1.0-alpha.0 is an early alpha with no release or tag yet. The public demo runs the same version from main, deployed on 3 December 2026.">
   <FeatureList items={frontmatter.status} />
 </PageSection>
 
-<PageSection eyebrow="Proof you can open" title="The demo is public, the source not yet">
-  <CardGrid items={frontmatter.proof} />
+<PageSection eyebrow="Proof you can open" title="The demo and the source are public">
+  <CardGrid items={frontmatter.proof} columns={2} />
 </PageSection>
 
 <PageSection tone="tint" eyebrow="Where it fits" title="analyzr in the lifecycle" intro="analyzr captures your as-is landscape once, at the start. The loop then runs from Design to Optimize, and what your team learns in Optimize goes back into Design.">
   <CardGrid items={frontmatter.fits} />
 </PageSection>
 
-<CtaBox title="Map your own process landscape." text="Tell us where your processes live today and which change you are planning. Until the source is public, self-hosting goes through us." note="A 30-minute first call." />
+<CtaBox title="Map your own process landscape." text="Tell us where your processes live today and which change you are planning. Together we check which of your sources analyzr reads and how to run it on your own models." note="A 30-minute first call." />

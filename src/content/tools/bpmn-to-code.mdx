@@ -18,7 +18,7 @@ hero:
       link: /#contact
 artefact:
   type: terminal
-  title: bpmn-to-code 6.5.0 · Gradle
+  title: bpmn-to-code 7.1.0 · Gradle
   lines:
     - { cmd: "grep -n ORDER_BIKE src/main/kotlin/OrderBikeWorker.kt" }
     - { out: "9:@ExternalTaskSubscription(ServiceTasks.MIRAVELO_ORDER_BIKE)" }
@@ -26,12 +26,12 @@ artefact:
     - { out: "> Task :generateBpmnModelApi" }
     - { out: "  Generated: bikeLeasing (from bike-leasing.bpmn)" }
     - { out: "> Task :compileKotlin" }
-    - { out: "BUILD SUCCESSFUL in 972ms", tone: ok }
+    - { out: "BUILD SUCCESSFUL in 994ms", tone: ok }
     - { note: "in the model, the topic becomes miravelo.placeBikeOrder" }
     - { cmd: "./gradlew build" }
     - { out: "> Task :compileKotlin FAILED", tone: err }
-    - { out: "e: file:///private/tmp/miravelo/src/main/kotlin/OrderBikeWorker.kt:9:40 Unresolved reference 'MIRAVELO_ORDER_BIKE'.", tone: err }
-    - { out: "BUILD FAILED in 902ms", tone: err }
+    - { out: "e: file:///tmp/miravelo/src/main/kotlin/OrderBikeWorker.kt:9:40 Unresolved reference 'MIRAVELO_ORDER_BIKE'.", tone: err }
+    - { out: "BUILD FAILED in 1s", tone: err }
 compare:
   before:
     title: Today
@@ -51,7 +51,7 @@ steps:
   - title: Add the plugin
     text: Apply the Gradle plugin or bind the Maven goal, and set the engine, the output language and the package.
   - title: Generate
-    text: generateBpmnModelApi checks every model against the built-in rules, then writes one ProcessApi object per BPMN file and shared objects such as ServiceTasks, Messages and Errors.
+    text: generateBpmnModelApi checks every model against the built-in rules, then writes one Process API per process and shared objects such as ServiceTasks, Messages and Errors.
   - title: Reference
     text: Workers, process adapters and process tests use the constants and the typed FlowNodes instead of strings.
   - title: Rebuild
@@ -70,16 +70,16 @@ result:
     title: Same model, same code
     text: The output depends only on the BPMN files and the configuration, so a CI job can regenerate and fail when committed code is out of date.
   - icon: code
-    title: Kotlin, Java or C#
-    text: Kotlin and Java use the small runtime library. C# output is experimental and carries its types in each file.
+    title: "Kotlin, Java, C# or TypeScript"
+    text: "Kotlin and Java use the runtime library from Maven Central. C# and TypeScript output are experimental, and their runtime packages are not yet published on NuGet and npm."
   - icon: globe
-    title: Without a build
-    text: The web app takes up to three BPMN files in the browser, and the Docker image miragon/bpmn-to-code-web runs it on your own infrastructure.
+    title: Without Gradle or Maven
+    text: The command-line tool installs through Homebrew or from a release zip with its own Java runtime. The web app takes up to three BPMN files in the browser, and the Docker image miragon/bpmn-to-code-web runs it on your own infrastructure.
 skills:
   - icon: wrench
     eyebrow: Setup
     title: Plugin and migration
-    text: setup-bpmn-to-code detects build tool, engine, language and BPMN files and configures the plugin. migrate-to-bpmn-to-code-apis replaces hardcoded strings with the generated constants.
+    text: setup-bpmn-to-code detects build tool, engine, language and BPMN files, configures the plugin or the command-line tool and can add a CI job that fails on a stale API. migrate-to-bpmn-to-code-apis replaces hardcoded strings with the generated constants.
   - icon: code
     eyebrow: Engine code
     title: One element at a time
@@ -98,10 +98,10 @@ status:
     text: Skill names and instructions may still change.
   - icon: terminal
     title: Newer parts are experimental
-    text: The command-line tool (new in 6.5.0), the validate task and C# output may change in a minor release.
-  - icon: file
-    title: Process JSON is deprecated
-    text: The compact JSON view of each process goes away in 7.0.
+    text: "The command-line tool, the validate task and the C# and TypeScript output may change in a minor release."
+  - icon: server
+    title: No engine setting for CIB seven
+    text: CIB seven models use the Camunda 7 namespace, so they generate with CAMUNDA_7. bpmn-to-code does not test CIB seven separately.
   - icon: code
     title: Declared variables only
     text: A variable that only occurs inside an expression, such as a gateway condition, gets no constant. The model is the contract for its variables.
@@ -118,24 +118,24 @@ proof:
     link: https://github.com/Miragon/bpmn-to-code
   - icon: package
     title: Gradle Plugin Portal
-    text: The plugin io.miragon.bpmn-to-code-gradle, version 6.5.0.
+    text: The plugin io.miragon.bpmn-to-code-gradle, version 7.1.0.
     link: https://plugins.gradle.org/plugin/io.miragon.bpmn-to-code-gradle
   - icon: package
     title: Maven Central
-    text: The Maven plugin io.miragon:bpmn-to-code-maven and the runtime library, version 6.5.0.
+    text: "The Maven plugin io.miragon:bpmn-to-code-maven, the runtime and the testing library, version 7.1.0."
     link: https://central.sonatype.com/artifact/io.miragon/bpmn-to-code-maven
   - icon: globe
     title: Web app
     text: Generate from your own BPMN files in the browser, without an install.
     link: https://bpmn-to-code.miragon.io/static/index.html
-  - icon: play
-    title: Drift in a worker
-    text: A clip of a topic string that drifts from the model, and of the build that points at the worker once it uses the constant.
-    link: https://github.com/Miragon/bpmn-to-code/blob/main/docs/public/drift-in-worker.gif
+  - icon: terminal
+    title: Command-line tool
+    text: The release zips for Linux, macOS and Windows, version 7.1.0, each with its own Java runtime.
+    link: https://github.com/Miragon/bpmn-to-code/releases/latest
   - icon: tree
     title: Blueprint on CIB seven
     text: A bike-leasing service whose external-task workers and tests use the generated API, in Kotlin with Gradle and in Java with Maven.
-    link: https://github.com/miragon-blueprints/cibseven-remote-example
+    link: https://github.com/Miragon/process-engine-blueprints/tree/main/examples/cibseven-remote
 fits:
   - eyebrow: Phase
     title: Implement
@@ -203,7 +203,7 @@ docs:
   </div>
 </PageSection>
 
-<PageSection eyebrow="Status" title="Where bpmn-to-code stands on 18 October 2026" intro="bpmn-to-code is at 6.5.0, released on 18 October 2026 to the Gradle Plugin Portal and Maven Central. The repository is public under the MIT licence. Major versions bring breaking changes, and the docs have a migration guide for each.">
+<PageSection eyebrow="Status" title="Where bpmn-to-code stands on 5 December 2026" intro="bpmn-to-code is at 7.1.0, released on 30 November 2026 to the Gradle Plugin Portal and Maven Central. The repository is public under the MIT licence. Major versions bring breaking changes (7.0.0 removed the Process JSON and made every Maven parameter required), and the docs have a migration guide for each.">
   <FeatureList items={frontmatter.status} columns={3} />
 </PageSection>
 

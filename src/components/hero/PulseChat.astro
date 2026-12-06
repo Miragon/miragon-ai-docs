@@ -2,19 +2,23 @@
 // Pulse's hero artefact: an MCP conversation that shows the product's thesis
 // in one frame. A plain-language question about running BPMN processes is
 // answered by a rendered widget instead of a wall of text. The numbers are a
-// snapshot of the public playground on 2026-10-16, 15:07 UTC (read-only call
-// camunda7_incidents_data on server 0.21.0: 151 open incidents, all
-// failedJob, miraveloLeasing 78, assessCreditworthiness 73). The engine
-// reseeds every night and live traffic adds incidents, so the live numbers
-// move; the timestamp next to "Pulse" says when the snapshot was taken.
-// "Assess in chat" is the hand-off label of the real incidents widget. Pulse
-// is the MCP server from Miragon/pulse.
+// snapshot of the public playground on 2026-12-05, 22:31 UTC (read-only call
+// engine_incidents_data on server 0.32.0: 47 open root incidents, all
+// failedJob, assessCreditworthiness 45, miraveloLeasing 2; since 0.31.0 Pulse
+// counts root incidents, never Camunda 7's copy at a call activity). The
+// engine reseeds every night and live traffic adds incidents, so the live
+// numbers move; the timestamp next to "Pulse" says when the snapshot was
+// taken. "Assess in chat" is the hand-off label of the real incidents widget.
+// Pulse is the MCP server from Miragon/pulse.
 //
 // The turns come in one after the other and the bars fill (CSS only; with
 // prefers-reduced-motion everything shows at once).
 
 // Clicking the input opens the real playground in the MCP inspector, the
-// same destination as the page's "Try the playground" button.
+// same destination as the page's "Try the playground" button. The playground
+// refuses the inspector's origin, so the inspector connects through its own
+// proxy (checked in Chromium on 2026-12-05: connected, 52 engine_* tools, the
+// chat answered with the incidents widget, no login).
 const INSPECTOR_URL =
   "https://inspector.manufact.com/inspector?server=https%3A%2F%2Fpulse-playground.miragon.ai%2Fmcp&tab=chat"
 ---
@@ -36,30 +40,30 @@ const INSPECTOR_URL =
 
       <div class="turn asst" style="--i: 1">
         <span class="who">
-          Pulse <span class="when">· 2026-10-16, 15:07 UTC</span>
+          Pulse <span class="when">· 2026-12-05, 22:31 UTC</span>
         </span>
         <p class="line">
-          Across 2 process definitions, <b>151 open incidents</b>, all of them failed jobs.
+          Across 2 process definitions, <b>47 open incidents</b>, all of them failed jobs.
         </p>
 
         <div class="widget">
           <div class="w-head">
             <span class="w-title">Open incidents</span>
-            <span class="w-total">151</span>
+            <span class="w-total">47</span>
           </div>
           <div class="w-row" style="--j: 0">
-            <span class="pk">miraveloLeasing</span>
-            <span class="track">
-              <span class="fill" style="width: 52%"></span>
-            </span>
-            <span class="n">78</span>
-          </div>
-          <div class="w-row" style="--j: 1">
             <span class="pk">assessCreditworthiness</span>
             <span class="track">
-              <span class="fill" style="width: 48%"></span>
+              <span class="fill" style="width: 96%"></span>
             </span>
-            <span class="n">73</span>
+            <span class="n">45</span>
+          </div>
+          <div class="w-row" style="--j: 1">
+            <span class="pk">miraveloLeasing</span>
+            <span class="track">
+              <span class="fill" style="width: 4%"></span>
+            </span>
+            <span class="n">2</span>
           </div>
           <div class="w-foot">
             <span class="tag">all failedJob</span>

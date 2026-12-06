@@ -50,7 +50,7 @@ roles:
 phases:
   - eyebrow: Phase 1 · once
     title: Analyse
-    text: Which processes do you have, and how do they connect? analyzr brings your models from engines, BPM suites and modelling tools into one landscape. A rule links unambiguous call activities, and agents propose further links and the place of each process in your value chain.
+    text: Which processes do you have, and how do they connect? analyzr brings your models from engines, BPM suites and modelling tools into one landscape. A rule links unambiguous call activities in the Camunda models your team uploads, and agents propose further links and the place of each process in your value chain.
     link: /analyse/
   - eyebrow: Phase 2 · loop
     title: Design
@@ -70,7 +70,7 @@ phases:
     link: /optimize/
   - eyebrow: The way back
     title: Back into Design
-    text: Your team pins the finding as a todo on the BPMN element in designIQ, a GitHub issue in your repo. From there the loop starts again.
+    text: Your team pins the finding as a todo on the BPMN element in designIQ, a GitHub or GitLab issue in your repo. From there the loop starts again.
     link: /tools/design-iq/
     linkText: Todos in designIQ
 human:
@@ -91,23 +91,23 @@ human:
     text: Your team decides what goes back into Design.
   - eyebrow: Every phase
     title: Your own permissions apply
-    text: designIQ follows the write permissions on your GitHub repo, where CODEOWNERS and branch protection decide who may merge. Without OAuth, Pulse stays read-only.
+    text: designIQ follows the write permissions on your GitHub or GitLab repo, where CODEOWNERS and branch protection decide who may merge. Without OAuth, Pulse starts read-only.
 why:
   - icon: handshake
     title: Process automation since 2019
     text: Miragon has been a consultancy for process automation since 2019 and is a Camunda partner. We introduce the tools together with your team until you run them on your own.
   - icon: server
     title: On your own infrastructure
-    text: You run Pulse yourself. Without OAuth it starts read-only, and it needs neither a migration nor access to the engine database.
+    text: You run Pulse yourself. Without OAuth it starts read-only, and it needs neither a migration nor access to the engine database. Every figure comes from the engine's REST API, with no plugin in the engine.
   - icon: github
     title: Public under the MIT licence
-    text: designIQ, bpmn-cli, bpmn-to-code, Pulse with Pulse CLI and the pulse-starter template are public on GitHub. For now we show analyzr as a read-only demo.
+    text: designIQ, bpmn-cli, bpmn-to-code, Pulse with Pulse CLI, the pulse-starter template and analyzr are public on GitHub. analyzr has no release yet, so you start with its read-only demo.
   - icon: check-circle
     title: Tested against two engines
-    text: On every change, Pulse's CI runs the integration tests of Pulse CLI against Operaton 2.1.5 and CIB seven 2.2.0.
+    text: On every change to Pulse CLI or to the MCP server's engine connector, Pulse's CI starts Operaton 2.1.5 and CIB seven 3.0.0 and runs the integration tests against them.
 proof:
   - icon: github
-    eyebrow: Version 5.3.0
+    eyebrow: Version 5.18.1
     title: designIQ
     text: The repo Miragon/design-iq, with the self-hosted image.
     link: https://github.com/Miragon/design-iq
@@ -117,17 +117,17 @@ proof:
     text: The repo Miragon/bpmn-cli, with the Skills plugin for it.
     link: https://github.com/Miragon/bpmn-cli
   - icon: github
-    eyebrow: Version 6.5.0
+    eyebrow: Version 7.1.0
     title: bpmn-to-code
     text: The repo Miragon/bpmn-to-code, with the Gradle and Maven plugins.
     link: https://github.com/Miragon/bpmn-to-code
   - icon: package
-    eyebrow: Version 0.27.0
+    eyebrow: Version 0.36.0
     title: Pulse CLI
     text: "@miragon/pulse-cli on npm. Its plugin marketplace is in the repo Miragon/pulse."
     link: https://www.npmjs.com/package/@miragon/pulse-cli
   - icon: github
-    eyebrow: Version 0.27.0
+    eyebrow: Version 0.36.0
     title: Pulse
     text: Pulse is the MCP server from the repo Miragon/pulse.
     link: https://github.com/Miragon/pulse
@@ -139,18 +139,18 @@ proof:
   - icon: monitor
     eyebrow: Read-only demo
     title: analyzr
-    text: The early alpha on a synthetic process landscape. Its repo stays private.
+    text: The early alpha on two synthetic process landscapes. Its source is public in Miragon/analyzr, without a release yet.
     link: https://analyzr-demo.fly.dev
   - icon: check-circle
-    eyebrow: Every change
+    eyebrow: Real engines
     title: Pulse's CI
-    text: Integration tests of Pulse CLI against Operaton 2.1.5 and CIB seven 2.2.0.
+    text: Integration tests of Pulse CLI and the MCP server against Operaton 2.1.5 and CIB seven 3.0.0.
     link: https://github.com/Miragon/pulse/actions/workflows/ci.yml
   - icon: play
     eyebrow: No login
     title: Pulse playground
-    text: Add it as an MCP server. Read-only, on a CIB seven engine with live demo traffic.
-    link: https://pulse-playground.miragon.ai/mcp
+    text: Add pulse-playground.miragon.ai/mcp as an MCP server. Read-only, on a CIB seven engine with live demo traffic.
+    link: https://miragon.github.io/pulse/mcp/getting-started#connect-your-claude-in-30-seconds
 limits:
   - icon: ban
     title: No process mining
@@ -160,19 +160,19 @@ limits:
     text: Agents carry out what your team approves.
   - icon: gauge
     title: No tool for Optimize
-    text: The analytics module of Pulse belongs to Execute, looks back 30 days at most and knows neither waiting times nor variants.
+    text: Pulse belongs to Execute. Its figures come from the engine's REST API (counts per process and activity, durations per process) and show neither the time spent in each activity nor variants.
   - icon: code
     title: No finished worker code
     text: bpmn-to-code generates the constants, and its skills (beta) write a worker per service task. The use case the worker calls is your team's code.
   - icon: warning
     title: analyzr is early alpha
-    text: Version 0.1.0-alpha.0, in a private repository, with an interface in German only.
+    text: Version 0.1.0-alpha.0 without a release, with an interface in German only.
   - icon: refresh
     title: Pre-1.0 interfaces
     text: bpmn-cli, Pulse and Pulse CLI are pre-1.0 and still change their interfaces.
   - icon: clock
     title: Hosted designIQ is pre-GA
-    text: The public launch of the hosted service is planned around mid-November 2026. The self-hosted image is released.
+    text: The hosted service has no launch date yet. The self-hosted image is released.
   - icon: chart
     title: No savings numbers
     text: No numbers on time or cost savings until we have published them.
@@ -201,7 +201,7 @@ artefact: { type: orbit }
   <FeatureList items={frontmatter.why} />
 </PageSection>
 
-<PageSection eyebrow="Proof you can open" title="Open it before you talk to us" intro="Versions as of 14 October 2026, bpmn-to-code's as of 18 October, Pulse's as of 6 November and bpmn-cli's as of 7 November. Every link is public and needs no login.">
+<PageSection eyebrow="Proof you can open" title="Open it before you talk to us" intro="Versions as of 5 December 2026. Every link is public and needs no login.">
   <CardGrid items={frontmatter.proof} columns={3} />
 </PageSection>
 

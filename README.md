@@ -27,10 +27,11 @@ Optimize feeds back into Design.
 
 Pulse is the MCP server from the repo [Miragon/pulse](https://github.com/Miragon/pulse), called
 Miragon/miragon-ai until 2026-10-16. Miragon AI stays the name of the tool family and of this site.
-Pulse's docs, getting started and four reference pages (architecture, developer, operations, usage),
-are a VitePress site built from that repo's `docs/` (https://miragon.github.io/pulse/). Pulse CLI,
-operate until 0.10.0 (Miragon/operate, archived), ships from the same repo since Pulse 0.22.0; its
-docs are under https://miragon.github.io/pulse/cli/. The phases and tools above live in one list, `src/data/lifecycle.ts`,
+Pulse's docs are a VitePress site built from that repo's `docs/` (https://miragon.github.io/pulse/):
+the MCP server's pages, from getting started to the reference, under `mcp/`. Pulse CLI, operate
+until 0.10.0 (Miragon/operate, archived), ships from the same repo since Pulse 0.22.0, with the
+command `pulse` since 0.26.0 (`pulse-cli` is a second name); its docs are under
+https://miragon.github.io/pulse/cli/. The phases and tools above live in one list, `src/data/lifecycle.ts`,
 which draws the lifecycle graphic on the landing page and builds the nav, the tool cards of the
 phase pages and the site footer. Its `start` field holds each tool's getting-started link.
 
@@ -92,7 +93,7 @@ in the background and return at once; `pnpm astro dev stop` and `pnpm astro prev
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Build + checks        | Frozen install, `pnpm format:check`, `pnpm check` (vendored CI tokens and logos match their pinned hashes, no forked `--cd-*` tokens, every page within its line budget), `pnpm build` and a check that every dependency is pinned exactly. After the build, `scripts/check-dist.mjs` checks all of `dist/`: every internal link and `#anchor`, the trailing slash on page links, the redirects in `netlify.toml`, the old URLs in `scripts/url-map.json`, the legal links and the consent scripts on every page, and the contact form on the landing. |
 | miragon-ai references | Checks out [Miragon/pulse](https://github.com/Miragon/pulse) and runs `scripts/check-miragon-ai-refs.mjs`: every backticked name on a page that looks like a Pulse tool is one the server registers, and every repo path on Pulse's tool page (`src/content/tools/pulse.mdx`) exists. The weekly run catches drift from changes in Pulse. The job, the script and `MIRAGON_AI_DIR` keep their names from before the rename (the job is a required check).                                                                                              |
-| Brand                 | Needs the repository secret `CORPORATE_IDENTITY_READ_TOKEN`, a token with read access to the private Miragon/corporate-identity. It checks out the pinned CI release (the tag `v1.9.0` of miragon-brand 1.9.0), compares the vendored tokens and logos with it and runs brand-lint with the rules in `.miragon/brand.json`. Without the secret it leaves a notice and skips.                                                                                                                                                                           |
+| Brand                 | Needs the repository secret `CORPORATE_IDENTITY_READ_TOKEN`, a token with read access to the private Miragon/corporate-identity. It checks out the pinned CI release (the tag `v1.9.0` of miragon-brand 1.9.0), compares the vendored logos with it and runs brand-lint with the rules in `.miragon/brand.json`. The tokens, copied from miragon-brand 1.32.0, are checked against `.miragon/brand-assets.sha256` in the Build job. Without the secret it leaves a notice and skips.                                                                   |
 
 Pull request titles follow Conventional Commits (`.github/workflows/pr-title.yml`). Dependabot
 groups patch and minor updates weekly.
@@ -132,8 +133,9 @@ Taken on 2026-10-13 in [Miragon/miragon-ai-docs#1](https://github.com/Miragon/mi
 
 - The site is English. Landing and phase copy adapt the team's agreed value proposition, which is
   written in German.
-- Optimize has no tool yet, and the site says so. Pulse stays in Execute, and its analytics module
-  is not presented as the answer for Optimize.
+- Optimize has no tool yet, and the site says so. Pulse stays in Execute, and its process numbers
+  are not presented as the answer for Optimize (the decision named its analytics module, which
+  Pulse 0.28.0 removed).
 - This site replaces the old Miragon AI marketing site. Value proposition, lifecycle story and
   contact live here; the old site gets redirected or archived in a separate step.
 

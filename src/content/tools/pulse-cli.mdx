@@ -18,16 +18,16 @@ hero:
       link: /#contact
 artefact:
   type: terminal
-  title: pulse-cli 0.22.0 · local Operaton 2.1.5
+  title: pulse 0.36.0 · local Operaton 2.1.5
   lines:
     - { note: "3 orders failed at the same service task" }
-    - { cmd: "pulse-cli status" }
-    - { out: "Engine  http://localhost:8080/engine-rest (version 2.1.5, 25ms)", tone: dim }
+    - { cmd: "pulse status" }
+    - { out: "Engine  http://localhost:8080/engine-rest (version 2.1.5, 29ms)", tone: dim }
     - { out: "Status  warning", tone: warn }
     - { out: "" }
     - { out: "Findings:" }
     - { out: "  warning  3 failedJob incidents at order/charge: ClassNotFoundException: com.example.payment.ChargeCardDelegate", tone: warn }
-    - { out: "           next: pulse-cli retry --process-definition-key order --activity-id charge --dry-run" }
+    - { out: "           next: pulse retry --process-definition-key order --activity-id charge --dry-run" }
     - { out: "" }
     - { out: "Definitions:" }
     - { out: "KEY            VERSIONS  INSTANCES  INCIDENTS  FAILED JOBS", tone: dim }
@@ -47,45 +47,49 @@ compare:
       - One command for the engine, one for a single instance
       - The next command under every finding, ready to run
       - Agents looking commands up in the CLI itself
-      - pulse-cli status --fail-on fails the CI job with exit code 9
+      - pulse status --fail-on fails the CI job with exit code 9
 steps:
   - title: Connect
-    text: Pulse CLI talks to the engine's REST API. A profile holds the URL and the Basic auth, OAuth or bearer token settings, and a project file (.pulse-cli.json) shares the profiles with your team.
+    text: Pulse CLI talks to the engine's REST API. A profile holds the URL and the Basic auth, OAuth or bearer token settings, and a project file (.pulse.json) shares the engines with your team, never credentials.
   - title: Triage
-    text: pulse-cli status reads the engine in parallel requests and groups root incidents by activity and message, each with a root-cause line from the stack trace.
+    text: pulse status reads the engine in parallel requests and groups root incidents by process, activity, type and message, each with a root-cause line from the stack trace.
   - title: Inspect
-    text: pulse-cli inspect shows where one instance waits and why, across called sub-instances, with its incidents and variables.
+    text: pulse inspect shows where one instance waits and why, across called sub-instances, with its incidents and variables.
   - title: Act
     text: Every finding names the next command to run, and --dry-run previews any write first.
 commands:
   - icon: activity
     eyebrow: Read
-    title: pulse-cli status
-    text: Engine triage. Root incidents by root cause, overdue jobs, external task topics with waiting tasks or expired locks, and failed batches.
+    title: pulse status
+    text: Engine triage per process. Root incidents by root cause, overdue jobs, external task topics with waiting tasks or expired locks, and failed batches.
   - icon: search
     eyebrow: Read
-    title: pulse-cli inspect
+    title: pulse inspect
     text: Where one instance waits and why, across called sub-instances. Select it by id, business key or the latest instance of a definition.
   - icon: clock
     eyebrow: Read
-    title: pulse-cli wait
+    title: pulse wait
     text: Replaces sleep and poll loops. An incident ends the wait at once, with exit code 9.
   - icon: play
     eyebrow: Write
-    title: pulse-cli advance
-    text: Completes the user task, external task, message or timer the instance waits for. You name the instance, for example by business key, not the task.
+    title: pulse advance
+    text: Completes the user task, external task, message, signal, timer or async job the instance waits for. You name the instance, for example by business key, not the task.
   - icon: refresh
     eyebrow: Write
-    title: pulse-cli retry
+    title: pulse retry
     text: Sets the retries behind open incidents. After you deploy a fix, --now runs the jobs again at once.
   - icon: package
     eyebrow: Write
-    title: pulse-cli deploy
+    title: pulse deploy
     text: Deploys only the changed .bpmn, .dmn and .form files and can start an instance right away.
+  - icon: map
+    eyebrow: Read
+    title: pulse plan-migration
+    text: Writes the mapping between two versions of a process, checked by the engine, to a file that Pulse for VS Code edits. It migrates nothing.
 guards:
   - icon: book
     title: Commands an agent can look up
-    text: pulse-cli guide, pulse-cli commands --search and pulse-cli describe tell an agent which commands exist and what they take.
+    text: pulse guide, pulse commands --search and pulse describe tell an agent which commands exist and what they take.
   - icon: code
     title: JSON in a pipe, a table on a terminal
     text: Piped output is JSON that a script or an agent reads as it is. An error is one JSON line with a hint and a stable exit code.
@@ -101,7 +105,7 @@ status:
     text: The macOS binaries are signed ad hoc and not notarized, and the Windows binary has no Authenticode signature, so your system may block or warn about a copy you download in a browser.
   - icon: ban
     title: No Camunda 8
-    text: Pulse CLI does not support Camunda 8, whose API is a different one.
+    text: Pulse CLI does not support Camunda 8, whose API is a different one. Pulse, the MCP server from the same repo, reads Camunda 8 clusters from 8.9 on, read-only.
   - icon: server
     title: No hosted playground
     text: You try it against a local engine, such as the Operaton container above.
@@ -111,7 +115,7 @@ status:
 proof:
   - icon: play
     title: Demo GIF
-    text: pulse-cli status and pulse-cli inspect, recorded in a terminal.
+    text: A status triage and an inspect view, recorded in October 2026 with the command's second name, pulse-cli.
     link: https://github.com/Miragon/pulse/blob/main/docs/assets/cli-triage.gif
   - icon: route
     title: Quick start
@@ -119,11 +123,11 @@ proof:
     link: https://miragon.github.io/pulse/cli/getting-started#your-first-process
   - icon: terminal
     title: Workflow commands
-    text: The six commands on one page, with a sample inspect view.
+    text: The seven commands on one page, with a sample inspect view.
     link: https://miragon.github.io/pulse/cli/workflow-commands
   - icon: boxes
     title: npm package
-    text: "@miragon/pulse-cli, latest version 0.27.0."
+    text: "@miragon/pulse-cli, latest version 0.36.0."
     link: https://www.npmjs.com/package/@miragon/pulse-cli
   - icon: history
     title: Releases
@@ -131,7 +135,7 @@ proof:
     link: https://github.com/Miragon/pulse/releases
   - icon: check-circle
     title: CI on two engines
-    text: Operaton 2.1.5 and CIB seven 2.2.0 on every change.
+    text: Operaton 2.1.5 and CIB seven 3.0.0 on every change to the CLI.
     link: https://github.com/Miragon/pulse/actions/workflows/ci.yml
 fits:
   - eyebrow: Phase
@@ -160,10 +164,10 @@ fits:
   <StepList items={frontmatter.steps} />
 </PageSection>
 
-<PageSection tone="tint" eyebrow="Workflow commands" title="Six commands for the questions you ask most" intro="Each one combines several REST requests into one answer and lists the commands to run next.">
-  <CardGrid items={frontmatter.commands} />
+<PageSection tone="tint" eyebrow="Workflow commands" title="Seven commands for the questions you ask most" intro="Each one combines several REST requests into one answer, and the views of the engine and of an instance list the commands to run next.">
+  <CardGrid items={frontmatter.commands} columns={4} />
 
-Underneath, Pulse CLI turns all 396 operations of the Camunda 7 REST API into commands such as `pulse-cli task list`, and `pulse-cli api` sends a raw request.
+Underneath, Pulse CLI turns all 396 operations of the Camunda 7 REST API into commands such as `pulse task list`, and `pulse api` sends a raw request.
 
 </PageSection>
 
@@ -175,11 +179,11 @@ Underneath, Pulse CLI turns all 396 operations of the Camunda 7 REST API into co
   <PillButton href="https://miragon.github.io/pulse/cli/getting-started" label="Get started" />
 </PageSection>
 
-<PageSection eyebrow="Status" title="Where Pulse CLI stands on 6 November 2026" intro="Pulse CLI is at version 0.27.0, released on 6 November 2026 to npm as @miragon/pulse-cli, through Homebrew (miragon/tap/pulse-cli), as standalone binaries and as the container image ghcr.io/miragon/pulse-cli. Up to 0.10.0 it was operate, from the repo Miragon/operate, now archived. 0.22.0 moved it into the repo Miragon/pulse, onto Pulse's version numbers and onto new names for its package, command, image, formula, variables and files, and since 0.25.0 it no longer reads operate's variables and files. Since 0.26.0 the command is pulse, with pulse-cli as an alias. It is pre-1.0, so pin the version you run. The repo Miragon/pulse is public under the MIT licence.">
+<PageSection eyebrow="Status" title="Where Pulse CLI stands on 5 December 2026" intro="Pulse CLI is at version 0.36.0, released on 4 December 2026 to npm as @miragon/pulse-cli, through Homebrew (miragon/tap/pulse-cli), as standalone binaries and as the container image ghcr.io/miragon/pulse-cli. Since 0.26.0 the command is pulse, and pulse-cli stays a second name of the same program. Up to 0.10.0 it was operate, from the repo Miragon/operate, now archived, and 0.22.0 moved it into the repo Miragon/pulse and onto Pulse's version numbers. Since 0.28.0 the project file is .pulse.json, and a directory with only the old .pulse-cli.json fails with a hint to rename it. It is pre-1.0 and a release can rename a command, so pin the version you run. The repo Miragon/pulse is public under the MIT licence.">
   <FeatureList items={frontmatter.status} />
 </PageSection>
 
-<PageSection tone="tint" eyebrow="Proof you can open" title="Everything here is public" intro="The session at the top of this page is pulse-cli 0.22.0 against a local operaton/operaton:2.1.5 container, with three orders whose delegate class the engine cannot load.">
+<PageSection tone="tint" eyebrow="Proof you can open" title="Everything here is public" intro="The session at the top of this page is Pulse CLI 0.36.0 against a local operaton/operaton:2.1.5 container, with three orders whose delegate class the engine cannot load.">
   <CardGrid items={frontmatter.proof} />
 </PageSection>
 
