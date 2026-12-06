@@ -145,6 +145,8 @@ export const toolSchema = z.strictObject({
   commands: z.array(card).optional(), // Pulse CLI: CardGrid
   guards: z.array(feature).optional(), // Pulse CLI: FeatureList
   toolsets: z.array(card).optional(), // pulse: CardGrid
+  camunda8: z.array(feature).optional(), // pulse: FeatureList
+  surfaces: z.array(card).optional(), // pulse: CardGrid
   skills: z.array(card).optional(), // solution-templates: CardGrid
 })
 

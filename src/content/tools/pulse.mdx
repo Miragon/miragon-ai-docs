@@ -41,6 +41,33 @@ steps:
     text: The cockpit view, incident clusters, BPMN diagrams and boards come back as widgets in the chat.
   - title: Decide
     text: Pulse drafts the ticket with title, body and labels. Where it goes is your decision.
+camunda8:
+  - icon: dashboard
+    title: In the chat's cockpit
+    text: Since 0.36.0 the cockpit shows a cluster's overview, its incidents and their causes, a process with its counts on the diagram, its running instances and an instance with its history.
+  - icon: chat
+    title: The model's tools
+    text: The engine list names a cluster. The tools for the status, a process's numbers, the counts per element, the diagram XML and the JSON of screens and boards read one too. The other tools stay with Camunda 7, CIB seven and Operaton, ticket drafts and the instance diagnosis included.
+  - icon: monitor
+    title: Outside the chat
+    text: The web app reads a cluster on every page but the jobs page. Pulse for VS Code and Pulse for Orca show its processes, instances and incidents with badges on the diagram.
+surfaces:
+  - icon: monitor
+    title: Web app
+    text: The cockpit and the boards as pages under /app, for support and operations teams without an AI chat. It only reads, and people sign in through the identity provider that protects the server. The public playground runs without one, so it has no web app.
+    link: https://miragon.github.io/pulse/web/
+  - icon: code
+    title: Pulse for VS Code and Orca
+    text: Instances and incidents as badges on the deployed diagram, next to your models, with the root cause linked to your code. Both are early versions. Pulse for VS Code is on the Marketplace and Open VSX, and Pulse for Orca installs from the source for now.
+    link: https://miragon.github.io/pulse/vscode/
+  - icon: file-code
+    title: Claude artifacts
+    text: A page in claude.ai that reads your engine through the viewer's own Pulse connector and writes nothing. The Claude Code plugin pulse-artifact starts Claude on a copy of Pulse's artifact template.
+    link: https://miragon.github.io/pulse/mcp/claude-artifacts
+  - icon: chart
+    title: UI kit
+    text: Components and six charts in the Pulse look for pages of your own, in a Claude artifact or on your site, over the data of Pulse or any other MCP server.
+    link: https://miragon.github.io/pulse/kit/
 toolsets:
   - icon: eye
     title: read-only
@@ -79,7 +106,7 @@ proof:
     link: https://github.com/Miragon/pulse
   - icon: container
     title: Docker image
-    text: ghcr.io/miragon/pulse-server for amd64 and arm64, tag 0.36.0, pullable without login.
+    text: ghcr.io/miragon/pulse-server for amd64 and arm64, tag 0.36.1, pullable without login.
     link: https://github.com/Miragon/pulse/pkgs/container/pulse-server
   - icon: workflow
     title: Camunda 8 in CI
@@ -87,7 +114,7 @@ proof:
     link: https://github.com/Miragon/pulse/actions/workflows/engines-camunda8.yml
   - icon: boxes
     title: npm packages
-    text: "@miragon/pulse-engine-connector and @miragon/pulse-widget-shell, both at 0.36.0."
+    text: "@miragon/pulse-engine-connector and @miragon/pulse-widget-shell, both at 0.36.1."
     link: https://www.npmjs.com/package/@miragon/pulse-engine-connector
 fits:
   - eyebrow: Phase
@@ -150,6 +177,14 @@ docs:
   <TryItOut />
 </PageSection>
 
+<PageSection eyebrow="Camunda 8" title="What Pulse shows of a Camunda 8 cluster" intro="Pulse reads Camunda 8.9 and later through the Orchestration Cluster REST API, beside your Camunda 7, CIB seven and Operaton engines.">
+  <FeatureList items={frontmatter.camunda8} columns={3} />
+</PageSection>
+
+<PageSection tone="tint" eyebrow="Beyond the chat" title="Your engines outside the chat" intro="Not everyone who asks has an AI chat open. Pulse also reaches your engines from a browser and from your editor, and with its UI kit you build pages of your own.">
+  <CardGrid items={frontmatter.surfaces} columns={4} />
+</PageSection>
+
 <PageSection eyebrow="Safety" title="Read-only until your team decides otherwise" intro="The AI collects the state of your engines and proposes the next step. Whether it may change anything depends on the toolset the server runs with, and widgets hide the buttons for actions the toolset does not allow.">
   <CardGrid items={frontmatter.toolsets} />
 
@@ -161,7 +196,7 @@ Deployments need `admin` plus `ENGINE_ALLOW_DEPLOYMENTS=true`, and a Camunda 8 c
   <PillButton href="https://miragon.github.io/pulse/mcp/getting-started#run-it-on-your-own-engine" label="Get started" />
 </PageSection>
 
-<PageSection eyebrow="Status" title="Where Pulse stands on 5 December 2026" intro="Pulse is at v0.36.0 (released 4 December 2026) and pre-1.0. Seven of the nine minor releases since 0.27.0 list breaking changes, such as the removed analytics module, renamed OAuth variables and a new profile format for several engines, so pin the image tag you run. The public playground may run an older release.">
+<PageSection eyebrow="Status" title="Where Pulse stands on 6 December 2026" intro="Pulse is at v0.36.1 (released 6 December 2026) and pre-1.0. Seven of the nine minor releases since 0.27.0 list breaking changes, such as the removed analytics module, renamed OAuth variables and a new profile format for several engines, so pin the image tag you run. The public playground may run an older release.">
   <FeatureList items={frontmatter.status} />
 </PageSection>
 
