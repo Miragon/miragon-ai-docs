@@ -63,7 +63,13 @@ const { src, alt, url, caption } = Astro.props
     border-radius: 50%;
     background: var(--site-gray-1);
   }
+  /* contain: inline-size keeps the long address out of the frame's
+     min-content width. Without it the hero's shrink-to-fit container grows
+     to the address's width (560px) and the page scrolls sideways on phones. */
   .url {
+    flex: 1 1 auto;
+    min-width: 0;
+    contain: inline-size;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
