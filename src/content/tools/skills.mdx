@@ -18,7 +18,7 @@ hero:
       link: /#contact
 artefact:
   type: terminal
-  title: bpmn-cli 0.10.0 · pulse-cli 0.22.0
+  title: bpmn-cli 0.10.0 · pulse-cli 0.36.0
   lines:
     - { note: "asked to make payment.bpmn deployable, the bpmn skill runs" }
     - { cmd: "bpmn validate payment.bpmn --strict" }
@@ -32,10 +32,10 @@ artefact:
     - { cmd: "bpmn validate payment.bpmn --strict" }
     - { out: "valid, 0 warning(s)", tone: ok }
     - { note: "asked for one run on Operaton 2.1.5, the pulse-cli skill runs" }
-    - { cmd: "pulse-cli deploy payment.bpmn --start --business-key B-1" }
+    - { cmd: "pulse deploy payment.bpmn --start --business-key B-1" }
     - { out: "payment.bpmn  deployed  process  Process_Payment  1" }
-    - { cmd: "pulse-cli advance --business-key B-1" }
-    - { cmd: "pulse-cli wait --business-key B-1 --until ended" }
+    - { cmd: "pulse advance --business-key B-1" }
+    - { cmd: "pulse wait --business-key B-1 --until ended" }
     - { out: "State             COMPLETED", tone: ok }
 compare:
   before:
@@ -49,12 +49,12 @@ compare:
     items:
       - The agent changes elements by id, and your layout stays
       - bpmn validate --strict names each blocker and the command that fixes it
-      - pulse-cli runs one instance by business key and checks that it ends
+      - Pulse CLI runs one instance by business key and checks that it ends
 steps:
   - title: Ask
     text: You ask in Claude Code in plain words, for example "make payment.bpmn deployable on Camunda 7, charging the card is an external task".
   - title: Change
-    text: The bpmn skill changes the model through @miragon/bpmn-cli and addresses elements by id. The agent writes no XML, and your layout stays.
+    text: The bpmn skill changes the model through @miragon/bpmn-cli and addresses elements by id. The agent writes no XML and keeps your layout. When it adds or moves shapes, it renders the diagram to a PNG and checks the picture.
   - title: Validate
     text: bpmn validate --strict flags what the engine would refuse and names the command that fixes each finding.
   - title: Run once
@@ -74,7 +74,7 @@ status:
     text: Neither plugin writes the worker or delegate code that the topics and job types point to. The Agent Skills of bpmn-to-code (beta) do.
   - icon: server
     title: Camunda 8 stops at validation
-    text: Camunda 8 gets modelling and validation only. No skill deploys to or runs on it.
+    text: Camunda 8 gets modelling and validation only. Neither plugin deploys to or runs on it.
   - icon: file
     title: No DMN skill
     text: Decision tables get no skill of their own.
@@ -83,7 +83,7 @@ status:
     text: We have not published eval results for either plugin yet.
   - icon: terminal
     title: Plugins for Claude Code
-    text: Other coding agents can use both CLIs without a skill, through the guides the CLIs print (bpmn guide, pulse-cli guide).
+    text: Other coding agents can use both CLIs without a skill, through the guides the CLIs print (bpmn guide, pulse guide).
   - icon: play
     title: No recorded demo
     text: A recorded demo of both skills on a real process application does not exist yet.
@@ -102,7 +102,7 @@ proof:
     link: https://github.com/Miragon/bpmn-cli/tree/main/plugins/bpmn-cli
   - icon: file-code
     title: The pulse-cli skill
-    text: Its setup, workflow commands and safety rules.
+    text: Its setup, workflow commands and safety rules. The plugin adds /pulse-cli:status, a read-only triage of your engine.
     link: https://github.com/Miragon/pulse/blob/main/apps/cli/skills/pulse-cli/SKILL.md
   - icon: package
     title: "@miragon/bpmn-cli"
@@ -110,7 +110,7 @@ proof:
     link: https://www.npmjs.com/package/@miragon/bpmn-cli
   - icon: package
     title: "@miragon/pulse-cli"
-    text: The CLI behind the pulse-cli skill, 0.27.0 on npm.
+    text: The CLI behind the pulse-cli skill, 0.36.0 on npm (released 2026-12-04).
     link: https://www.npmjs.com/package/@miragon/pulse-cli
 fits:
   - eyebrow: Phase
@@ -131,7 +131,7 @@ fits:
     link: /tools/pulse-cli/
   - eyebrow: Same phase
     title: bpmn-to-code
-    text: Turns the topics and job types the bpmn skill sets into constants, and its skills write the workers against them.
+    text: Turns the topics and job types the bpmn skill sets into constants, and its skills write the workers against them. Its plugin brings the bpmn-cli plugin along.
     link: /tools/bpmn-to-code/
   - eyebrow: Your own systems
     title: Solution templates
@@ -143,11 +143,11 @@ fits:
   <CompareCards before={frontmatter.compare.before} after={frontmatter.compare.after} />
 </PageSection>
 
-<PageSection align="center" eyebrow="How it works" title="Your agent changes the model by command and runs it once" intro="Validation covers Camunda 7, CIB seven and Operaton (W_C7_DEPLOY_* findings) and Camunda 8 (W_C8_DEPLOY_*). If the test instance runs into an incident, pulse-cli wait fails with exit code 9 and still shows where it stopped.">
+<PageSection align="center" eyebrow="How it works" title="Your agent changes the model by command and runs it once" intro="Validation covers Camunda 7, CIB seven and Operaton (W_C7_DEPLOY_* findings) and Camunda 8 (W_C8_DEPLOY_*). If the test instance runs into an incident, pulse wait fails with exit code 9 and still shows where it stopped.">
   <StepList items={frontmatter.steps} />
 </PageSection>
 
-<PageSection tone="tint" id="get-started" eyebrow="Get started" title="Install both plugins in Claude Code" intro="Each plugin installs from the marketplace in its tool's repo, and each repo describes the install.">
+<PageSection tone="tint" id="get-started" eyebrow="Get started" title="Install both plugins in Claude Code" intro="Each plugin installs from the marketplace in its tool's repo, and the docs of each tool describe the install.">
   <div class="pills">
     <PillButton href="https://miragon.github.io/bpmn-cli/getting-started#claude-code-plugin" label="The bpmn-cli plugin" />
     <PillButton href="https://miragon.github.io/pulse/cli/agents#claude-code-plugin" label="The pulse-cli plugin" />
@@ -175,11 +175,11 @@ Commit both marketplaces and plugins to your repo's `.claude/settings.json`, so 
 }
 ```
 
-Claude Code does not update these plugins on its own. After a release, refresh the marketplace (`miragon-bpmn` or `pulse`) and update the plugin, or turn on auto-update for both marketplaces under `/plugin` > Marketplaces. The details are in the docs of the [bpmn-cli plugin](https://miragon.github.io/bpmn-cli/getting-started#claude-code-plugin) and of the [pulse-cli plugin](https://miragon.github.io/pulse/cli/agents#claude-code-plugin).
+Claude Code does not update these plugins on its own. After a release, refresh the marketplace (`miragon-bpmn` or `pulse`) and update the plugin, or turn on auto-update for both marketplaces under `/plugin` > Marketplaces. The details are in the docs of the [bpmn-cli plugin](https://miragon.github.io/bpmn-cli/getting-started#claude-code-plugin) and of the [pulse-cli plugin](https://miragon.github.io/pulse/cli/agents#claude-code-plugin). The `pulse` marketplace also lists two plugins for Execute, pulse-artifact (Claude artifacts on Pulse) and pulse-boards (Pulse board files); the settings above leave both off.
 
 </PageSection>
 
-<PageSection eyebrow="Status" title="Where the skills stand" intro="bpmn-cli 0.10.0 (released 2026-11-02, as of 7 November 2026) and pulse-cli 0.22.0 (released 2026-10-25, as of 26 October 2026) are public under the MIT licence, and each plugin carries the version of its CLI on npm. Both are pre-1.0, and both have shipped breaking changes in minor releases.">
+<PageSection eyebrow="Status" title="Where the skills stand" intro="As of 5 December 2026, bpmn-cli 0.10.0 (released 2026-11-02) and Pulse CLI 0.36.0 (released 2026-12-04) are the latest releases, public under the MIT licence, and each plugin carries the version of its CLI on npm. Both are pre-1.0, and both have shipped breaking changes in minor releases.">
   <FeatureList items={frontmatter.status} columns={3} />
 </PageSection>
 

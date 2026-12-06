@@ -59,7 +59,7 @@ steps:
   - title: Change
     text: bpmn add, set or connect change one element by its id, and bpmn apply sends several changes as one batch.
   - title: Look
-    text: bpmn render draws a PNG without a browser. With --problems it numbers the layout problems in the image.
+    text: bpmn render draws a PNG or SVG without a browser. With --problems it numbers the layout problems in the image.
   - title: Check
     text: bpmn validate --strict checks the deploy rules and your project's .bpmnlintrc, and exits with code 5 on any warning, so a pipeline stops.
 result:
@@ -93,7 +93,7 @@ status:
     text: It captures a described process as a valid model. It does not elicit or prioritise requirements.
   - icon: workflow
     title: Opt-in inside designIQ
-    text: designIQ's semantic BPMN editing on bpmn-cli is opt-in since designIQ v5.3.0 and off by default for now.
+    text: designIQ's semantic BPMN editing on bpmn-cli has been opt-in since v5.3.0. designIQ v5.18.1 (released 2026-12-03) runs bpmn-cli 0.10.0 and still keeps it off by default.
 proof:
   - icon: package
     title: "@miragon/bpmn-cli on npm"
@@ -134,7 +134,7 @@ fits:
     link: /tools/analyzr/
   - eyebrow: Next phase
     title: Implement
-    text: The same plugin sets Camunda 7 or Camunda 8 details such as job types, external tasks and mappings by id.
+    text: The same plugin sets Camunda 7 or Camunda 8 details such as job types, external tasks and mappings by id. The bpmn-to-code plugin installs it, because its skills read models through bpmn-cli.
     link: /implement/
   - eyebrow: Agent skills
     title: Skills
@@ -188,7 +188,7 @@ bpmn validate order.bpmn --strict   # valid, 0 warning(s)
   <PillButton href="https://miragon.github.io/bpmn-cli/getting-started" label="Get started" />
 </PageSection>
 
-<PageSection eyebrow="Status" title="Where bpmn-cli stands on 7 November 2026" intro="bpmn-cli is at 0.10.0, released to npm on 2 November 2026. It is pre-1.0, and minor versions still bring breaking changes (0.3.0, 0.4.0, 0.5.0, 0.7.0, 0.9.0 and 0.10.0 did), so pin the version you run. The repository is public under the MIT licence.">
+<PageSection eyebrow="Status" title="Where bpmn-cli stands on 5 December 2026" intro="bpmn-cli is at 0.10.0, released to npm on 2 November 2026. It is pre-1.0, and minor versions still bring breaking changes (0.3.0, 0.4.0, 0.5.0, 0.7.0, 0.9.0 and 0.10.0 did), so pin the version you run. The repository is public under the MIT licence.">
   <FeatureList items={frontmatter.status} />
 </PageSection>
 

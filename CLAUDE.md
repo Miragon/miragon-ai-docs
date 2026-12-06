@@ -27,9 +27,13 @@ Pages. `README.md` covers setup, CI and deployment.
   `@miragon-ai/*` packages stay frozen at 0.20.0. The skill's identifier table has both names.
 - Pulse CLI was operate until 0.10.0 (Miragon/operate, now archived). Since Pulse 0.22.0
   (2026-10-25) it ships from Miragon/pulse (`apps/cli`, docs https://miragon.github.io/pulse/cli/)
-  as `@miragon/pulse-cli`, command `pulse-cli`, plugin `pulse-cli@pulse`. Its page is
-  `src/content/tools/pulse-cli.mdx`; `/tools/operate/` redirects there. Say "Pulse CLI" in prose and
-  `pulse-cli` for the command, never operate for anything current.
+  as `@miragon/pulse-cli`, plugin `pulse-cli@pulse`. Since 0.26.0 its command is `pulse`, and
+  `pulse-cli` is a second name of the same program. Its page is `src/content/tools/pulse-cli.mdx`;
+  `/tools/operate/` redirects there. Say "Pulse CLI" in prose and `pulse` in commands
+  (`pulse status`), as Pulse's docs, `--help` and the CLI's own hints do. Keep `pulse-cli` where it
+  is an identifier: the npm package, Homebrew `miragon/tap/pulse-cli`, the image
+  `ghcr.io/miragon/pulse-cli`, the plugin with its skill `pulse-cli` and `/pulse-cli:status`. Never
+  say operate for anything current.
 - Every tool page is a landing page (an entry of the `tools` collection, no `layout: home`: eyebrow,
   hero with the tool's real artefact, then a short body). Its Get started band links to the place
   in the tool's docs site that holds the commands. The skill describes the pattern and its truth rule
@@ -49,6 +53,7 @@ Pages. `README.md` covers setup, CI and deployment.
   `MIRAGON_AI_DIR=../pulse node scripts/check-miragon-ai-refs.mjs` (a checkout of Miragon/pulse).
 - Run by an agent, `pnpm dev` and `pnpm preview` start in the background; stop them with
   `pnpm astro dev stop` and `pnpm astro preview stop`.
-- No links to private repos: Miragon/analyzr, Miragon/skills, Miragon/corporate-identity,
-  Miragon/miragon-ai-website. The repo is public.
+- No links to private repos: Miragon/skills, Miragon/corporate-identity,
+  Miragon/miragon-ai-website. The repo is public. Miragon/analyzr turned public (MIT, checked
+  2026-12-05): link it where a reader needs the source; its public demo stays its `start`.
 - Commit messages and pull request titles follow Conventional Commits.

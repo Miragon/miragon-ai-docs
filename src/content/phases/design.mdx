@@ -32,9 +32,9 @@ compare:
 tools:
   - tool: designIQ
     text:
-      - designIQ is a self-hostable workspace on top of your GitHub repo. Your team edits models live in the browser while AI assistants work on the same models over MCP, in eight notations from BPMN and DMN to Event Storming, six of them with a visual modeler.
-      - A release validates the files you select and opens a pull request, so merging is the approval, and CODEOWNERS and branch protection decide who may merge. For a DMN change, the pull request lists every test case in `<decision>.tests.yaml` whose answer changed, so your reviewer sees the changed answers next to the XML diff.
-    status: v5.3.0 (released 2026-10-13), repo (MIT) and Docker image public. The hosted service is pre-GA, with a public launch planned around mid-November 2026.
+      - designIQ is a self-hostable workspace on top of your GitHub or GitLab repo. Your team edits models live in the browser while AI assistants work on the same models over MCP, in eight notations from BPMN and DMN to Event Storming, seven of them with a visual modeler, and on boards that show several models on one canvas.
+      - A release validates the files you select and opens a pull request (a merge request on GitLab), so merging is the approval, and CODEOWNERS and branch protection decide who may merge. For a DMN change, the pull request lists every test case in `<decision>.tests.yaml` whose answer changed, so your reviewer sees the changed answers next to the XML diff.
+    status: v5.18.1 (released 2026-12-03), repo (MIT) and Docker image public. The hosted service is pre-GA, with no launch date yet.
   - tool: bpmn-cli
     text:
       - With bpmn-cli, an agent names the element and the operation, for example `bpmn add order.bpmn userTask "Check invoice" --after startEvent_orderReceived`, and the tool writes the XML. bpmn-cli refuses a change that would add a structural error and keeps a hand-drawn layout in place. `bpmn render` draws the result as an image, so the agent can look at what it did. What comes out is a plain `.bpmn` file with readable ids such as `userTask_checkInvoice` and small Git diffs, and it opens in Camunda Modeler.
@@ -71,7 +71,7 @@ handover:
     link: /optimize/
     text: Findings from operations that call for a change to the model, with no fixed format yet. Your team pins one as a todo to a BPMN element in [designIQ](/tools/design-iq/).
     formats:
-      - GitHub issues
+      - GitHub or GitLab issues
   - direction: out
     label: To Implement
     link: /implement/

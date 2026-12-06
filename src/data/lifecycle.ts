@@ -45,7 +45,9 @@ export const PHASES: Phase[] = [
         slug: "analyzr",
         link: "/tools/analyzr/",
         job: "Map how your processes connect",
-        // The repo is private: the public demo is the start.
+        // The repo is public (MIT) but has no release and no docs site yet:
+        // the public read-only demo is the start. The README's quick start
+        // (https://github.com/Miragon/analyzr#quick-start-docker) runs it locally.
         start: "https://analyzr-demo.fly.dev/projects/nordwind-handel/review",
       },
     ],

@@ -46,8 +46,8 @@ the 404 lives in `src/content/`; the table gives the paths below it.
 - GitHub links are full https URLs.
 - Product names as displayed: analyzr, designIQ (repo Miragon/design-iq), bpmn-cli, Skills,
   bpmn-to-code, Solution templates, Pulse (the MCP server from the repo Miragon/pulse), Pulse CLI (from the
-  same repo, command `pulse-cli`; operate until 0.10.0, `/tools/operate/` redirects to its page). The
-  umbrella is Miragon AI.
+  same repo; command `pulse` since 0.26.0, with `pulse-cli` as a second name; operate until 0.10.0,
+  `/tools/operate/` redirects to its page). The umbrella is Miragon AI.
 - No new top-level page without the team. A new phase or tool page starts in
   `src/data/lifecycle.ts` and gets a row in the budget table below. A new tool also needs its
   `start` there: the getting-started section in its own repo.
@@ -66,8 +66,11 @@ Miragon/pulse. On 2026-10-16 the repo was renamed from Miragon/miragon-ai to Mir
 AI stays the name of the tool family and of this site, and Miragon/miragon-ai-docs keeps its name.
 Pulse's docs are the VitePress site in `docs/` of that repo, https://miragon.github.io/pulse/; the
 MCP server's pages sit under `mcp/`: `mcp/getting-started` (with
-`#connect-your-claude-in-30-seconds` and `#run-it-on-your-own-engine`), `mcp/architecture`,
-`mcp/build-your-own` (pulse-starter), `mcp/developer`, `mcp/operations`, `mcp/reference` and `mcp/usage`; Pulse CLI's under `cli/`. Prose says Pulse. Where a reader needs the
+`#connect-your-claude-in-30-seconds` and `#run-it-on-your-own-engine`), `mcp/usage`, `mcp/boards`,
+`mcp/camunda8`, `mcp/claude-artifacts`, `mcp/reference`, `mcp/operations`,
+`mcp/identity-providers`, `mcp/architecture`, `mcp/build-your-own` (pulse-starter) and
+`mcp/developer`; Pulse CLI's under `cli/`, the web app's, Pulse for VS Code's and Pulse for Orca's
+under `web/`, `vscode/` and `orca/`. Prose says Pulse. Where a reader needs the
 repo, say it once per page: "Pulse is the MCP server from the repo Miragon/pulse". Technical
 identifiers stay exact, because readers copy them:
 
@@ -80,21 +83,33 @@ identifiers stay exact, because readers copy them:
 | npm packages                   | `@miragon/pulse-<name>` from 0.21.0 on; the old `@miragon-ai/<name>` are deprecated, their last version is 0.20.0                           |
 | MCP client key                 | `claude mcp add --transport http pulse …`, the `"pulse"` key in host config                                                                 |
 | Playground host                | `pulse-playground.miragon.ai` (the old `miragon-ai-playground.fly.dev` keeps answering)                                                     |
-| Environment variables, tools   | `MCP_USE_OAUTH_*`, `ENGINE_BASE_URL` and the rest; `engine_*`, `analytics_*`                                                                |
+| Environment variables, tools   | `MCP_OAUTH_*` (`MCP_USE_OAUTH_*` until 0.27), `ENGINE_BASE_URL` and the rest; tools `engine_*` only (no `analytics_*` since 0.28.0)         |
+| Pulse CLI                      | `@miragon/pulse-cli`, Homebrew `miragon/tap/pulse-cli`, image `ghcr.io/miragon/pulse-cli`; command `pulse` (`pulse-cli` is a second name)   |
+| Plugins (marketplace `pulse`)  | `pulse-cli@pulse` with the skill `pulse-cli` and `/pulse-cli:status`; the marketplace also lists `pulse-artifact` and `pulse-boards`        |
 | The refs check and its env var | `scripts/check-miragon-ai-refs.mjs`, `MIRAGON_AI_DIR` and the CI job "miragon-ai references" (a required check)                             |
 
 Pages name only what is published. Since 0.21.0 (released 2026-10-16) the proof cards, the status
 lines and the starter's pin name `@miragon/pulse-*` (linked on npm) and `ghcr.io/miragon/pulse-server`
 (linked to its package page, https://github.com/Miragon/pulse/pkgs/container/pulse-server). Never
 present the deprecated `@miragon-ai/*` packages or the frozen Docker Hub image as current. A new
-release switches every version on the pages in one change, followed by the refs check.
+release switches every version on the pages in one change, followed by the refs check. Pages do not
+name the version the public playground runs: it is redeployed apart from the releases and lags them.
+
+Pulse 0.28.0 (released 2026-11-19) removed the analytics module: Prometheus as a source, every `analytics_*`
+tool, `@miragon/pulse-analytics-connector` and the engine plugin
+`io.miragon.mcp:cibseven-history-metrics` (0.27.1 is their last version). Pulse's figures now come
+from the engine REST API (`engine_process_stats`, `engine_activity_counts`, the cockpit's 30-day
+throughput) with no plugin in the engine; never present analytics as current. Since 0.29.0 Pulse
+reads Camunda 8 clusters from 8.9 on, read-only; Pulse CLI does not support Camunda 8. The Pulse
+page and the Execute page say so, while the landing stays on Camunda 7, CIB seven and Operaton.
 
 ## One list of phases and tools
 
 `src/data/lifecycle.ts` exports `PHASES` (name, link, job, tools, and `once` for Analyse, which runs
 before the loop) and `TOOLS` (name, slug, link, job, start). `start` is where a reader starts with
-the tool: the getting-started section in its repo, the public demo for analyzr (its repo is
-private), and the page's own Get started band for Skills (two plugins, two repos). The lifecycle
+the tool: the getting-started section in its repo, the public demo for analyzr (no docs site and no
+release; its repo is public, but the demo needs nothing installed), and the page's own Get started
+band for Skills (two plugins, two repos). The lifecycle
 graphic (`src/components/vue/LifecycleMap.vue`), the website nav (`src/data/nav.ts`), the tool cards
 of the phase pages (`src/components/landing/PhaseTools.astro`) and the site footer
 (`src/components/site/SiteFooter.astro`) are built from it. Add, rename or move a tool there, never in one of them alone. Page copy uses the same names
@@ -307,7 +322,7 @@ Follow them; changing one needs the team.
 | Topic                  | Decision                                                                                                                                                                                                                    |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Language               | The site is English. Landing and phase copy adapt the agreed German value proposition in Notion (page "Value Proposition und Positionierung von Miragon.ai"). Adapt it into natural English; never translate word for word. |
-| Optimize               | Honest: no tool yet. The Optimize page describes the problem and the outlook. Pulse stays in Execute, and its analytics module is never presented as the Optimize answer.                                                   |
+| Optimize               | Honest: no tool yet. The Optimize page describes the problem and the outlook. Pulse stays in Execute, and its process numbers (the analytics module before 0.28.0) are never presented as the Optimize answer.              |
 | The old marketing site | This site replaces miragon-ai-website. Value proposition, lifecycle story and contact live here. Redirecting or archiving the old site is a separate step.                                                                  |
 | Pulse                  | The site calls the MCP server Pulse, and since 2026-10-16 its repo is Miragon/pulse; its technical identifiers stay exact (see [Pulse and its identifiers](#pulse-and-its-identifiers)).                                    |
 | Tool pages             | Every tool page is a landing page of its own with the tool's real artefact in the hero.                                                                                                                                     |
@@ -336,9 +351,13 @@ Follow them; changing one needs the team.
   graphic (Analyse, Optimize).
 - Honesty: say what is alpha, pre-1.0 or pre-GA. No time or cost savings numbers, no unpublished
   eval numbers.
-- Never link a private repo: Miragon/analyzr, Miragon/skills, Miragon/corporate-identity,
-  Miragon/miragon-ai-website. analyzr's public proof is the demo at https://analyzr-demo.fly.dev.
-  Skills install from the public plugin marketplaces in Miragon/bpmn-cli and Miragon/pulse.
+- Never link a private repo: Miragon/skills, Miragon/corporate-identity,
+  Miragon/miragon-ai-website. designIQ's Claude Code plugin installs from the private
+  Miragon/skills, so never link it. Miragon/analyzr turned public (MIT, checked 2026-12-05) and may
+  be linked, for example its README quick start
+  (https://github.com/Miragon/analyzr#quick-start-docker); its public proof stays the demo at
+  https://analyzr-demo.fly.dev. Skills install from the public
+  plugin marketplaces in Miragon/bpmn-cli and Miragon/pulse.
 - Pages never mention internal sources (Notion pages, internal trainings, pitches, internal eval
   runs).
 
@@ -361,7 +380,7 @@ Follow them; changing one needs the team.
 
 ## Stack
 
-- Astro 7.3.8, configured in `astro.config.mjs`. Static output without an adapter,
+- Astro 7 (7.4.0 on 2026-12-05, pinned exactly in `package.json`), configured in `astro.config.mjs`. Static output without an adapter,
   `build.format: "directory"`: every page is `<path>/index.html` and is linked as `/<path>/`. Pages
   live in `src/content/` (see [Information architecture and URLs](#information-architecture-and-urls)).
 - Every page (the landing, the phase pages, the tool pages and the 404) is rendered by the route
@@ -434,7 +453,7 @@ stop them with `pnpm astro dev stop` and `pnpm astro preview stop`.
 
 | Check            | How                                                                                                       | Catches                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Brand assets     | `pnpm check` runs `scripts/check-brand-assets.mjs`                                                        | Vendored tokens or logos changed, forked `--cd-*` tokens; with the miragon-brand plugin at hand (or `MIRAGON_BRAND_DIR`) also drift from the CI source.                                                                                                                                                                                                                                                                               |
+| Brand assets     | `pnpm check` runs `scripts/check-brand-assets.mjs`                                                        | Vendored tokens or logos changed, forked `--cd-*` tokens; with the miragon-brand plugin 1.9.0 at hand (or `MIRAGON_BRAND_DIR`) also logos that drift from their CI source.                                                                                                                                                                                                                                                            |
 | Page budgets     | `pnpm check` runs `scripts/check-page-budgets.mjs`                                                        | A page over its budget, a page without a budget row. It reads the table below.                                                                                                                                                                                                                                                                                                                                                        |
 | Pulse references | `MIRAGON_AI_DIR=../pulse node scripts/check-miragon-ai-refs.mjs` (a checkout of Miragon/pulse)            | Tool names the Pulse server does not register (any page), repo paths on Pulse's tool page that do not exist. Skips without `MIRAGON_AI_DIR`; CI runs it on every pull request and every Monday. The Pulse docs are checked in Miragon/pulse (`docs-refs.test.ts`).                                                                                                                                                                    |
 | brand-lint       | `.miragon/brand.json` enables it                                                                          | Em dashes, spellings, anti-slop patterns, off-palette colours, the dark-mode rules (C6). The miragon-brand hook lints each file you write; CI runs it on the repo. Zero hard findings.                                                                                                                                                                                                                                                |
@@ -442,7 +461,7 @@ stop them with `pnpm astro dev stop` and `pnpm astro preview stop`.
 | Build            | `pnpm build`                                                                                              | Broken Markdown, MDX or components, frontmatter the schemas reject.                                                                                                                                                                                                                                                                                                                                                                   |
 
 To lint by hand, run `scripts/brand-lint.mjs` from the miragon-brand plugin in your Claude Code
-plugin cache (`node <cache>/<marketplace>/miragon-brand/1.9.0/scripts/brand-lint.mjs <files>`). It
+plugin cache (`node <cache>/<marketplace>/miragon-brand/<version>/scripts/brand-lint.mjs <files>`). It
 reads `.miragon/brand.json`, which switches the German-only rules off.
 
 ## Line budgets (hard ceiling)
@@ -470,9 +489,9 @@ within one path segment. Every page needs a row or a glob that covers it.
 | The Pulse playground's seed data changes                                                      | The numbers in `src/components/hero/PulseChat.astro`                                                                                                                               |
 | A phase gains, loses or renames a tool                                                        | `src/data/lifecycle.ts` first, then the phase page, the tool page, the landing and the table in `README.md`                                                                        |
 | A page moves                                                                                  | Budget row, a 301 in `netlify.toml`, an entry in `scripts/url-map.json`, every link to it                                                                                          |
-| A repo turns public or private                                                                | Every link to it                                                                                                                                                                   |
+| A repo turns public or private                                                                | Every link to it, the private-repo lists in `CLAUDE.md` and under [Voice](#voice), every `start`, status line or card that names its visibility                                    |
 | The agreed value proposition changes                                                          | Landing and phase pages                                                                                                                                                            |
-| Pulse: new or removed tool, module or skill                                                   | Pulse's tool page, then the refs check                                                                                                                                             |
+| Pulse: new or removed tool, module or skill                                                   | Pulse's tool page, every phase page and landing line that names it, the identifier table and the Decisions here and in `README.md`, then the refs check                            |
 | A tool's docs site adds, renames or moves pages or anchors                                    | `start` in `src/data/lifecycle.ts`, the tool page's hero action, Get started band and `docs` cards, every phase page that links it, for Pulse also the redirects in `netlify.toml` |
 
 If one of these ships and the site stays as it was, the site is stale.

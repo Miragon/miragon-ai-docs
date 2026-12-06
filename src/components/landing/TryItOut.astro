@@ -4,7 +4,11 @@
 // CtaBanner (centered card under a brand-gradient edge). The button opens
 // Pulse's hosted playground (pulse-playground.miragon.ai) in the MCP
 // inspector; the example-prompt hint shows newcomers a concrete first thing
-// to ask.
+// to ask. The playground refuses the inspector's origin, so the inspector
+// connects through its own proxy (checked in Chromium on 2026-12-05:
+// connected without login, the chat rendered the widgets). If that stops,
+// point this button, PulseChat's input and the page's hero action at
+// https://miragon.github.io/pulse/mcp/getting-started#connect-your-claude-in-30-seconds.
 // Colours come from the site's roles (styles/tokens.css → CI tokens).
 const INSPECTOR_URL =
   "https://inspector.manufact.com/inspector?server=https%3A%2F%2Fpulse-playground.miragon.ai%2Fmcp&tab=chat"

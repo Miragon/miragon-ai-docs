@@ -1,6 +1,6 @@
 ---
 title: Pulse
-description: Pulse is a self-hosted MCP server that lets Claude, ChatGPT or any other MCP client read and operate your Camunda 7, CIB seven and Operaton engines, with answers as widgets in the chat.
+description: Pulse is a self-hosted MCP server that lets Claude, ChatGPT or any other MCP client read and operate your Camunda 7, CIB seven and Operaton engines and read Camunda 8 clusters, with answers as widgets in the chat.
 eyebrow: { phase: Execute, link: /execute/ }
 hero:
   name: Pulse
@@ -30,15 +30,15 @@ compare:
     items:
       - One question covers one or several engines
       - Incidents grouped by failing activity and type, down to the trace
-      - Activities ranked by execution time, with their incidents, BPMN heatmap
+      - A process's starts, ends and durations, and its counts on the diagram
       - A ticket draft with title, body and labels
 steps:
   - title: Connect
-    text: Pulse reads your engines over their REST API, never the engine database, and needs no migration.
+    text: Pulse reads your engines over their REST API, never the engine database, and needs no plugin in the engine and no migration.
   - title: Ask
     text: You ask in Claude, ChatGPT or another MCP client, and the assistant calls Pulse's tools.
   - title: See
-    text: The cockpit view, incident clusters, BPMN diagrams and dashboards come back as widgets in the chat.
+    text: The cockpit view, incident clusters, BPMN diagrams and boards come back as widgets in the chat.
   - title: Decide
     text: Pulse drafts the ticket with title, body and labels. Where it goes is your decision.
 toolsets:
@@ -56,19 +56,19 @@ status:
     title: Drafts, never files
     text: Pulse drafts tickets and never files one.
   - icon: chart
-    title: Runtime figures on CIB seven
-    text: They need the metrics plugin and cover only traffic recorded after it was installed, at most 30 days back.
+    title: Figures from the engine's history
+    text: Durations and throughput need history level activity or higher, and a short history time to live shortens them.
   - icon: ban
     title: No process mining
-    text: The analytics module knows neither waiting times nor variants, so it is no tool for Optimize.
+    text: Pulse's process numbers have neither waiting times per activity nor variants, so it is no tool for Optimize.
   - icon: server
-    title: Camunda 7, CIB seven, Operaton
-    text: Pulse speaks their REST API. Camunda 8 is out of scope.
+    title: Camunda 8 read-only
+    text: Pulse reads and operates Camunda 7, CIB seven and Operaton. It reads Camunda 8 clusters from 8.9 on without writing, and their durations and job figures stay empty.
 proof:
   - icon: play
     title: Playground
-    text: "The public MCP endpoint, pinned to engine:read-only,analytics."
-    link: https://pulse-playground.miragon.ai/mcp
+    text: "pulse-playground.miragon.ai/mcp, the public MCP endpoint, pinned to engine:read-only."
+    link: https://miragon.github.io/pulse/mcp/getting-started#connect-your-claude-in-30-seconds
   - icon: monitor
     title: Browser demo
     text: The playground in a third-party MCP inspector, with nothing to install.
@@ -79,15 +79,15 @@ proof:
     link: https://github.com/Miragon/pulse
   - icon: container
     title: Docker image
-    text: ghcr.io/miragon/pulse-server for amd64 and arm64, tag 0.27.0, pullable without login.
+    text: ghcr.io/miragon/pulse-server for amd64 and arm64, tag 0.36.0, pullable without login.
     link: https://github.com/Miragon/pulse/pkgs/container/pulse-server
-  - icon: package
-    title: Metrics plugin
-    text: "io.miragon.mcp:cibseven-history-metrics 0.27.0 on Maven Central."
-    link: https://repo1.maven.org/maven2/io/miragon/mcp/cibseven-history-metrics/
+  - icon: workflow
+    title: Camunda 8 in CI
+    text: Pulse tests its Camunda 8 reads every night against Camunda 8.9 and 8.10.
+    link: https://github.com/Miragon/pulse/actions/workflows/engines-camunda8.yml
   - icon: boxes
     title: npm packages
-    text: "@miragon/pulse-engine-connector and @miragon/pulse-analytics-connector, both at 0.27.0."
+    text: "@miragon/pulse-engine-connector and @miragon/pulse-widget-shell, both at 0.36.0."
     link: https://www.npmjs.com/package/@miragon/pulse-engine-connector
 fits:
   - eyebrow: Phase
@@ -96,36 +96,52 @@ fits:
     link: /execute/
   - eyebrow: Same repo
     title: Pulse CLI
-    text: The CLI without a server, for developers, coding agents and CI.
+    text: The CLI without a server, for developers, coding agents and CI. It works with Camunda 7, CIB seven and Operaton, not Camunda 8.
     link: /tools/pulse-cli/
   - eyebrow: Your own systems
     title: Solution templates
-    text: The template pulse-starter mounts Pulse's modules next to your own.
+    text: The template pulse-starter mounts Pulse's engine module next to modules of your own.
     link: /tools/solution-templates/
 docs:
+  - icon: chat
+    title: Usage
+    text: Connect an assistant, what to ask, language and theme.
+    link: https://miragon.github.io/pulse/mcp/usage
+  - icon: dashboard
+    title: Boards
+    text: The questions your team asks again and again in one view, a JSON file you keep in a repository.
+    link: https://miragon.github.io/pulse/mcp/boards
+  - icon: network
+    title: Camunda 8
+    text: Clusters from 8.9 on, read-only, on boards, in the cockpit and in the web app.
+    link: https://miragon.github.io/pulse/mcp/camunda8
+  - icon: chart
+    title: Claude artifacts
+    text: Live pages in claude.ai that read your engine through Pulse, started from a template.
+    link: https://miragon.github.io/pulse/mcp/claude-artifacts
+  - icon: server
+    title: Operations
+    text: The Docker image, security, environment variables, toolsets and health routes.
+    link: https://miragon.github.io/pulse/mcp/operations
+  - icon: lock
+    title: Identity providers
+    text: Keycloak, Microsoft Entra ID, ADFS and other OpenID Connect providers for the MCP endpoint and the web app.
+    link: https://miragon.github.io/pulse/mcp/identity-providers
   - icon: layers
     title: Architecture
-    text: The server, its two modules and the systems they talk to.
+    text: The server, its engine module and the systems it talks to.
     link: https://miragon.github.io/pulse/mcp/architecture
   - icon: code
     title: Developer
     text: Run Pulse from source with a local playground, and the checks a change has to pass.
     link: https://miragon.github.io/pulse/mcp/developer
-  - icon: server
-    title: Operations
-    text: The Docker image, security, environment variables, toolsets and health routes.
-    link: https://miragon.github.io/pulse/mcp/operations
-  - icon: chat
-    title: Usage
-    text: Connect an assistant, what to ask, language and theme.
-    link: https://miragon.github.io/pulse/mcp/usage
 ---
 
 <PageSection tone="tint" eyebrow="The problem" title="Every question about a running process waits for a developer" intro="When a process gets stuck, the people who hear about it first, such as operations staff, support or a product owner, usually cannot see why. They ask a developer, so every question waits for the few people who know each engine's Cockpit and PromQL.">
   <CompareCards before={frontmatter.compare.before} after={frontmatter.compare.after} />
 </PageSection>
 
-<PageSection align="center" eyebrow="How it works" title="Ask in the chat, get the engine's answer as a widget" intro="The runtime figures need CIB seven with the metrics plugin. Everything else works on Camunda 7, CIB seven and Operaton.">
+<PageSection align="center" eyebrow="How it works" title="Ask in the chat, get the engine's answer as a widget" intro="Pulse works on Camunda 7, CIB seven and Operaton and reads Camunda 8 clusters from 8.9 on, without writing to them.">
   <StepList items={frontmatter.steps} />
 </PageSection>
 
@@ -137,7 +153,7 @@ docs:
 <PageSection eyebrow="Safety" title="Read-only until your team decides otherwise" intro="The AI collects the state of your engines and proposes the next step. Whether it may change anything depends on the toolset the server runs with, and widgets hide the buttons for actions the toolset does not allow.">
   <CardGrid items={frontmatter.toolsets} />
 
-Deployments need `admin` plus `ENGINE_ALLOW_DEPLOYMENTS=true`. Because the default cannot change an engine, you can hand Pulse to a wider group, such as support or product owners.
+Deployments need `admin` plus `ENGINE_ALLOW_DEPLOYMENTS=true`, and a Camunda 8 cluster takes no write under any toolset. Because the default cannot change an engine, you can hand Pulse to a wider group, such as support or product owners. People without an AI chat can use the server's read-only [web app](https://miragon.github.io/pulse/web/) under `/app`, signed in through its identity provider.
 
 </PageSection>
 
@@ -145,7 +161,7 @@ Deployments need `admin` plus `ENGINE_ALLOW_DEPLOYMENTS=true`. Because the defau
   <PillButton href="https://miragon.github.io/pulse/mcp/getting-started#run-it-on-your-own-engine" label="Get started" />
 </PageSection>
 
-<PageSection eyebrow="Status" title="Where Pulse stands on 7 November 2026" intro="Pulse is at v0.27.0 (released 6 November 2026) and pre-1.0. The last three minor releases each list breaking changes, such as renamed packages, tools and result fields, and since 0.22.0 an engine without a flavor counts as Camunda 7, so pin the image tag you run. The public playground runs 0.27.0 too.">
+<PageSection eyebrow="Status" title="Where Pulse stands on 5 December 2026" intro="Pulse is at v0.36.0 (released 4 December 2026) and pre-1.0. Seven of the nine minor releases since 0.27.0 list breaking changes, such as the removed analytics module, renamed OAuth variables and a new profile format for several engines, so pin the image tag you run. The public playground may run an older release.">
   <FeatureList items={frontmatter.status} />
 </PageSection>
 
@@ -160,7 +176,7 @@ Deployments need `admin` plus `ENGINE_ALLOW_DEPLOYMENTS=true`. Because the defau
 <PageSection tone="tint" eyebrow="Docs" title="The full reference is in the docs">
   <CardGrid items={frontmatter.docs} columns={4} />
 
-The [Reference](https://miragon.github.io/pulse/mcp/reference) lists every tool, the toolsets and the common settings, and Operations has every environment variable. [Build your own server](https://miragon.github.io/pulse/mcp/build-your-own) starts an MCP server of your own from pulse-starter, with Pulse's modules next to yours.
+The [Reference](https://miragon.github.io/pulse/mcp/reference) lists every tool, the toolsets and the common settings, and Operations has every environment variable. [Build your own server](https://miragon.github.io/pulse/mcp/build-your-own) starts an MCP server of your own from pulse-starter, with Pulse's engine module next to modules of your own.
 
 </PageSection>
 

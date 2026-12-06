@@ -32,36 +32,36 @@ tools:
     text:
       - analyzr reads BPMN models from the sources below into one landscape. Code without an LLM extracts the facts, and agents in an MCP client you choose, such as Claude Code, propose how the processes connect and which value chain step each one belongs to. You get a reviewed as-is landscape in which every link and placement records where it came from and who decided it.
       - The [read-only demo](https://analyzr-demo.fly.dev/projects/nordwind-handel/review) shows two synthetic landscapes, worked by a simulation agent without an LLM.
-    status: Early alpha (0.1.0-alpha.0) in a private repository, with no public release yet, local mode only, web UI and agent rationales in German.
+    status: Early alpha (0.1.0-alpha.0), public on GitHub as [Miragon/analyzr](https://github.com/Miragon/analyzr) under the MIT licence, with no release yet, local mode only, web UI and agent rationales in German.
 sources:
   - icon: server
     eyebrow: Works today
     title: Camunda 7, Camunda 8, CIB seven, Operaton
-    text: BPMN files or whole folders, uploaded in the browser or pushed with the CLI or REST. Tested on Camunda 7 and Camunda 8 models.
+    text: BPMN files or whole folders, uploaded in the browser or pushed with the CLI or REST. Tested on Camunda 7 and Camunda 8 models. CIB seven models read as Camunda 7; a model in Operaton's own namespace reads as one without an engine, so its calls arrive as proposals.
   - icon: layers
     eyebrow: Not tested yet
-    title: Flowable, Signavio and other BPM suites
-    text: Their BPMN 2.0 export, uploaded the same way.
+    title: Signavio, ARIS, Flowable and other BPM suites
+    text: Their BPMN 2.0 export, uploaded the same way. The analyzr-integrate plugin for Claude Code can first turn an export into an import bundle with stable model keys; its notes on Signavio, ARIS, ADONIS and Bizagi rest on public documentation only.
   - icon: file
-    eyebrow: Via designIQ
+    eyebrow: Via designIQ or analyzr-integrate
     title: Visio, draw.io, Word, Confluence, images
-    text: The import-process skill of designIQ drafts a BPMN model, and your team checks it.
+    text: The import-process skill of designIQ drafts a BPMN model, and your team checks it. With the analyzr-integrate plugin, your agent reads pictures and PDFs or writes a converter you approve for formats such as Visio, and analyzr marks each model as converted or AI-reconstructed.
     link: /tools/design-iq/
     linkText: More on designIQ
   - icon: users
     eyebrow: Via designIQ
     title: Interviews with process owners
-    text: The capture-process skill of designIQ turns the interview into a BPMN model.
+    text: The capture-process skill of designIQ turns the interview into a BPMN model. The interview-guide skill of analyzr-integrate turns analyzr's open questions into the guide for that interview.
     link: /tools/design-iq/
     linkText: More on designIQ
   - icon: plug
-    eyebrow: Planned, not built
+    eyebrow: Deferred, not built
     title: Engines, Camunda Web Modeler, Git
-    text: Direct connectors that read the models where they live.
+    text: Direct connectors that read the models where they live. analyzr defers them for now, so you export the BPMN.
 human:
   - icon: cog
     title: The agents
-    text: Propose links and placements with confidence and a rationale but cannot accept them. A rule without an LLM accepts unambiguous call activities.
+    text: Propose links and placements with confidence and a rationale but cannot accept them. A rule without an LLM accepts unambiguous call activities in Camunda 7 or Camunda 8 models a person uploaded; from any other model they arrive as proposals.
   - icon: users
     title: Your team
     text: A person on your team decides every other proposal in review (accept, reject, hold or correct), unless an auto-accept rule that the project owner set covers it. There are none by default.
@@ -70,14 +70,15 @@ handover:
     label: At the start
     text: Your existing models from the sources above, optionally with a value chain in the format of the public [Value Chain Modeler](https://github.com/Miragon/modeler-suite/tree/main/modelers/value-chain). If you re-upload a changed model later, it becomes a new revision, only models whose facts changed are analysed again, and earlier decisions stay valid unless an endpoint's meaning changed.
     formats:
-      - BPMN 2.0 XML (.bpmn, .bpmn2, .bpmn20.xml)
+      - BPMN 2.0 XML (.bpmn, .bpmn2, .bpmn20.xml, .xml)
       - .vc.json
   - direction: out
     label: To Design
     link: /design/
-    text: The reviewed as-is landscape with the relations between processes, the placements on the value chain, findings such as unresolved calls or processes without a step, and the model revisions. analyzr has no direct connection to designIQ or bpmn-cli yet.
+    text: The reviewed as-is landscape with the relations between processes, the placements on the value chain, findings such as unresolved calls or processes without a step, the open questions for your process owners, and the model revisions, including the corrections your team made in analyzr, with a change list for your modelling tool. analyzr has no direct connection to designIQ or bpmn-cli yet.
     formats:
       - REST (OpenAPI 3.1)
+      - Markdown or CSV (open questions, change list)
       - MCP read tools
       - .vc.json via analyzr value-chain pull
 ---
@@ -91,13 +92,13 @@ handover:
 
 <Note title="What analyzr does not do">
 
-analyzr reads BPMN models that already exist. It does not mine logs, read runtime data or generate BPMN.
+analyzr reads BPMN models. It does not mine logs, read runtime data or design processes. It writes BPMN only from your own material: models the analyzr-integrate plugin converted or reconstructed, each marked as such, and the corrections your team made in analyzr.
 
 </Note>
 
 </PageSection>
 
-<PageSection tone="tint" id="sources" eyebrow="Sources" title="Where the models come from, and what works today" intro="The BPMN export is the common ground. Models from engines work today, and the other sources come in through designIQ or are planned.">
+<PageSection tone="tint" id="sources" eyebrow="Sources" title="Where the models come from, and what works today" intro="The BPMN export is the common ground. Files from your engine projects work today, the other sources come in through designIQ or the analyzr-integrate plugin, and direct connectors are not built.">
   <CardGrid items={frontmatter.sources} />
 </PageSection>
 
