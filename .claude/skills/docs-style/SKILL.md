@@ -100,8 +100,9 @@ tool, `@miragon/pulse-analytics-connector` and the engine plugin
 `io.miragon.mcp:cibseven-history-metrics` (0.27.1 is their last version). Pulse's figures now come
 from the engine REST API (`engine_process_stats`, `engine_activity_counts`, the cockpit's 30-day
 throughput) with no plugin in the engine; never present analytics as current. Since 0.29.0 Pulse
-reads Camunda 8 clusters from 8.9 on, read-only; Pulse CLI does not support Camunda 8. The Pulse
-page and the Execute page say so, while the landing stays on Camunda 7, CIB seven and Operaton.
+reads Camunda 8 clusters from 8.9 on, read-only; since 0.37.0 Pulse CLI reaches one with
+`pulse ping` and `pulse status` only. The Pulse page, the Pulse CLI page and the Execute page say
+so, while the landing stays on Camunda 7, CIB seven and Operaton.
 
 ## One list of phases and tools
 

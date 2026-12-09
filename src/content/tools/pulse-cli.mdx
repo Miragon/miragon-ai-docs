@@ -18,11 +18,11 @@ hero:
       link: /#contact
 artefact:
   type: terminal
-  title: pulse 0.36.0 · local Operaton 2.1.5
+  title: pulse 0.37.0 · local Operaton 2.1.5
   lines:
     - { note: "3 orders failed at the same service task" }
     - { cmd: "pulse status" }
-    - { out: "Engine  http://localhost:8080/engine-rest (version 2.1.5, 29ms)", tone: dim }
+    - { out: "Engine  http://localhost:8080/engine-rest (version 2.1.5, 60ms)", tone: dim }
     - { out: "Status  warning", tone: warn }
     - { out: "" }
     - { out: "Findings:" }
@@ -103,9 +103,9 @@ status:
   - icon: package
     title: Binaries not notarized
     text: The macOS binaries are signed ad hoc and not notarized, and the Windows binary has no Authenticode signature, so your system may block or warn about a copy you download in a browser.
-  - icon: ban
-    title: No Camunda 8
-    text: Pulse CLI does not support Camunda 8, whose API is a different one. Pulse, the MCP server from the same repo, reads Camunda 8 clusters from 8.9 on, read-only.
+  - icon: terminal
+    title: Camunda 8 for ping and status
+    text: Since 0.37.0 Pulse CLI reaches a Camunda 8 cluster from 8.9 on, but only pulse ping and pulse status read it. Every other command that talks to an engine refuses a cluster before it sends a request.
   - icon: server
     title: No hosted playground
     text: You try it against a local engine, such as the Operaton container above.
@@ -127,7 +127,7 @@ proof:
     link: https://miragon.github.io/pulse/cli/workflow-commands
   - icon: boxes
     title: npm package
-    text: "@miragon/pulse-cli, latest version 0.36.0."
+    text: "@miragon/pulse-cli, latest version 0.37.0."
     link: https://www.npmjs.com/package/@miragon/pulse-cli
   - icon: history
     title: Releases
@@ -179,11 +179,11 @@ Underneath, Pulse CLI turns all 396 operations of the Camunda 7 REST API into co
   <PillButton href="https://miragon.github.io/pulse/cli/getting-started" label="Get started" />
 </PageSection>
 
-<PageSection eyebrow="Status" title="Where Pulse CLI stands on 5 December 2026" intro="Pulse CLI is at version 0.36.0, released on 4 December 2026 to npm as @miragon/pulse-cli, through Homebrew (miragon/tap/pulse-cli), as standalone binaries and as the container image ghcr.io/miragon/pulse-cli. Since 0.26.0 the command is pulse, and pulse-cli stays a second name of the same program. Up to 0.10.0 it was operate, from the repo Miragon/operate, now archived, and 0.22.0 moved it into the repo Miragon/pulse and onto Pulse's version numbers. Since 0.28.0 the project file is .pulse.json, and a directory with only the old .pulse-cli.json fails with a hint to rename it. It is pre-1.0 and a release can rename a command, so pin the version you run. The repo Miragon/pulse is public under the MIT licence.">
+<PageSection eyebrow="Status" title="Where Pulse CLI stands on 9 December 2026" intro="Pulse CLI is at version 0.37.0, released on 8 December 2026 and published on 9 December to npm as @miragon/pulse-cli, through Homebrew (miragon/tap/pulse-cli), as standalone binaries and as the container image ghcr.io/miragon/pulse-cli. Since 0.26.0 the command is pulse, and pulse-cli stays a second name of the same program. Up to 0.10.0 it was operate, from the repo Miragon/operate, now archived, and 0.22.0 moved it into the repo Miragon/pulse and onto Pulse's version numbers. Since 0.28.0 the project file is .pulse.json, and a directory with only the old .pulse-cli.json fails with a hint to rename it. It is pre-1.0 and a release can rename a command, so pin the version you run. The repo Miragon/pulse is public under the MIT licence.">
   <FeatureList items={frontmatter.status} />
 </PageSection>
 
-<PageSection tone="tint" eyebrow="Proof you can open" title="Everything here is public" intro="The session at the top of this page is Pulse CLI 0.36.0 against a local operaton/operaton:2.1.5 container, with three orders whose delegate class the engine cannot load.">
+<PageSection tone="tint" eyebrow="Proof you can open" title="Everything here is public" intro="The session at the top of this page is Pulse CLI 0.37.0 against a local operaton/operaton:2.1.5 container, with three orders whose delegate class the engine cannot load.">
   <CardGrid items={frontmatter.proof} />
 </PageSection>
 
