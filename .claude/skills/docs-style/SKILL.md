@@ -100,9 +100,14 @@ tool, `@miragon/pulse-analytics-connector` and the engine plugin
 `io.miragon.mcp:cibseven-history-metrics` (0.27.1 is their last version). Pulse's figures now come
 from the engine REST API (`engine_process_stats`, `engine_activity_counts`, the cockpit's 30-day
 throughput) with no plugin in the engine; never present analytics as current. Since 0.29.0 Pulse
-reads Camunda 8 clusters from 8.9 on, read-only; since 0.37.0 Pulse CLI reaches one with
-`pulse ping` and `pulse status` only. The Pulse page, the Pulse CLI page and the Execute page say
-so, while the landing stays on Camunda 7, CIB seven and Operaton.
+reads Camunda 8 clusters from 8.9 on; since 0.37.0 Pulse CLI reaches one with `pulse ping` and
+`pulse status` only. Since 0.38.0 a cluster whose profile says `"readOnly": false` takes one write,
+the retry of an incident: `engine_retry_incident` and the cockpit's Retry in `operations` and
+`admin` on a server with OAuth, and Pulse for VS Code and Orca under their own write rules (beyond
+your machine only with a person's Basic login). The web app and Pulse CLI only read a cluster, and
+a profile without that key stays read-only, so never call a cluster read-only without that
+condition. The Pulse page, the Pulse CLI page and the Execute page say so, while the
+landing stays on Camunda 7, CIB seven and Operaton.
 
 ## One list of phases and tools
 

@@ -18,11 +18,11 @@ hero:
       link: /#contact
 artefact:
   type: terminal
-  title: pulse 0.37.0 · local Operaton 2.1.5
+  title: pulse 0.38.0 · local Operaton 2.1.5
   lines:
     - { note: "3 orders failed at the same service task" }
     - { cmd: "pulse status" }
-    - { out: "Engine  http://localhost:8080/engine-rest (version 2.1.5, 60ms)", tone: dim }
+    - { out: "Engine  http://localhost:8080/engine-rest (version 2.1.5, 59ms)", tone: dim }
     - { out: "Status  warning", tone: warn }
     - { out: "" }
     - { out: "Findings:" }
@@ -127,11 +127,11 @@ proof:
     link: https://miragon.github.io/pulse/cli/workflow-commands
   - icon: boxes
     title: npm package
-    text: "@miragon/pulse-cli, latest version 0.37.0."
+    text: "@miragon/pulse-cli, latest version 0.38.0."
     link: https://www.npmjs.com/package/@miragon/pulse-cli
   - icon: history
     title: Releases
-    text: Pulse's releases carry the standalone binaries for Linux, macOS and Windows since 0.22.0. operate's releases up to 0.10.0 stay in the archived repo Miragon/operate.
+    text: Pulse's releases carry the standalone binaries for Linux, macOS and Windows since 0.22.0, though v0.38.0 has none. operate's releases up to 0.10.0 stay in the archived repo Miragon/operate.
     link: https://github.com/Miragon/pulse/releases
   - icon: check-circle
     title: CI on two engines
@@ -179,11 +179,11 @@ Underneath, Pulse CLI turns all 396 operations of the Camunda 7 REST API into co
   <PillButton href="https://miragon.github.io/pulse/cli/getting-started" label="Get started" />
 </PageSection>
 
-<PageSection eyebrow="Status" title="Where Pulse CLI stands on 9 December 2026" intro="Pulse CLI is at version 0.37.0, released on 8 December 2026 and published on 9 December to npm as @miragon/pulse-cli, through Homebrew (miragon/tap/pulse-cli), as standalone binaries and as the container image ghcr.io/miragon/pulse-cli. Since 0.26.0 the command is pulse, and pulse-cli stays a second name of the same program. Up to 0.10.0 it was operate, from the repo Miragon/operate, now archived, and 0.22.0 moved it into the repo Miragon/pulse and onto Pulse's version numbers. Since 0.28.0 the project file is .pulse.json, and a directory with only the old .pulse-cli.json fails with a hint to rename it. It is pre-1.0 and a release can rename a command, so pin the version you run. The repo Miragon/pulse is public under the MIT licence.">
+<PageSection eyebrow="Status" title="Where Pulse CLI stands on 9 December 2026" intro="Pulse CLI is at version 0.38.0, released and published on 9 December 2026 to npm as @miragon/pulse-cli and as the container image ghcr.io/miragon/pulse-cli. It also installs through Homebrew (miragon/tap/pulse-cli) and as standalone binaries, which are at 0.37.0 for now. Since 0.26.0 the command is pulse, and pulse-cli stays a second name of the same program. Up to 0.10.0 it was operate, from the repo Miragon/operate, now archived, and 0.22.0 moved it into the repo Miragon/pulse and onto Pulse's version numbers. Since 0.28.0 the project file is .pulse.json, and a directory with only the old .pulse-cli.json fails with a hint to rename it. It is pre-1.0 and a release can rename a command, so pin the version you run. The repo Miragon/pulse is public under the MIT licence.">
   <FeatureList items={frontmatter.status} />
 </PageSection>
 
-<PageSection tone="tint" eyebrow="Proof you can open" title="Everything here is public" intro="The session at the top of this page is Pulse CLI 0.37.0 against a local operaton/operaton:2.1.5 container, with three orders whose delegate class the engine cannot load.">
+<PageSection tone="tint" eyebrow="Proof you can open" title="Everything here is public" intro="The session at the top of this page is Pulse CLI 0.38.0 against a local operaton/operaton:2.1.5 container, with three orders whose delegate class the engine cannot load.">
   <CardGrid items={frontmatter.proof} />
 </PageSection>
 

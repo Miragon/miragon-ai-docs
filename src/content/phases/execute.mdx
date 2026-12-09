@@ -32,12 +32,12 @@ tools:
     text:
       - Your team hosts Pulse once, and operations, support and product owners ask it about running processes in Claude, ChatGPT or another MCP client. It reads one or several engines without a migration, a plugin in the engine or access to the engine database, and answers with widgets in the chat, such as incident clusters by failing activity and incident type, down to the stack trace. Without OAuth it starts read-only. For an incident it drafts a ticket, and you decide where it goes.
       - The [Pulse page](/tools/pulse/) links the public playground, where you can ask it first.
-    status: v0.37.0 (released 2026-12-08), pre-1.0, and seven of its last nine minor releases brought breaking changes. Its process numbers count instances and give the median and P90 duration per process, but no waiting times per activity and no variants.
+    status: v0.38.0 (released 2026-12-09), pre-1.0, and six of its last nine minor releases brought breaking changes. Its process numbers count instances and give the median and P90 duration per process, but no waiting times per activity and no variants.
   - tool: Pulse CLI
     text:
       - Pulse CLI turns the 396 operations of the engine REST API into commands for your shell, a coding agent such as Claude Code, or a CI job. `pulse status` triages the whole engine in one read-only call and names the next command for each finding, and `pulse inspect --business-key ORD-1001` shows where one instance waits and why.
       - With `--fail-on warning`, any finding (an open incident included) fails the CI job.
-    status: 0.37.0 (released 2026-12-08, published 2026-12-09) on npm, through Homebrew, as standalone binaries for Linux, macOS and Windows and as a container image. Pre-1.0. On a Camunda 8 cluster from 8.9 on it runs only `pulse ping` and `pulse status`. Up to 0.10.0 it was operate. Since 0.26.0 the command is `pulse`, and `pulse-cli` stays a second name.
+    status: 0.38.0 (released and published 2026-12-09) on npm and as a container image. Homebrew and the standalone binaries for Linux, macOS and Windows are at 0.37.0 for now. Pre-1.0. On a Camunda 8 cluster from 8.9 on it runs only `pulse ping` and `pulse status`. Up to 0.10.0 it was operate. Since 0.26.0 the command is `pulse`, and `pulse-cli` stays a second name.
 human:
   - icon: cog
     title: The agent
@@ -77,7 +77,7 @@ handover:
   <CompareCards before={frontmatter.compare.before} after={frontmatter.compare.after} />
 </PageSection>
 
-<PageSection id="tools" eyebrow="How Miragon AI helps" title="Pulse in chat, Pulse CLI in the shell" intro="Both tools read Camunda 7, CIB seven and Operaton through the engine's REST API and ship together from the repo Miragon/pulse; Pulse also reads Camunda 8 clusters from 8.9 on, read-only, and Pulse CLI checks their status. Pulse is a self-hosted MCP server that your team runs and asks in chat. Pulse CLI is a CLI without a server for developers, coding agents and CI.">
+<PageSection id="tools" eyebrow="How Miragon AI helps" title="Pulse in chat, Pulse CLI in the shell" intro="Both tools read Camunda 7, CIB seven and Operaton through the engine's REST API and ship together from the repo Miragon/pulse; Pulse also reads Camunda 8 clusters from 8.9 on and retries an incident there where the cluster's profile allows it, and Pulse CLI checks their status. Pulse is a self-hosted MCP server that your team runs and asks in chat. Pulse CLI is a CLI without a server for developers, coding agents and CI.">
   <PhaseTools items={frontmatter.tools} />
 </PageSection>
 
