@@ -101,13 +101,20 @@ tool, `@miragon/pulse-analytics-connector` and the engine plugin
 from the engine REST API (`engine_process_stats`, `engine_activity_counts`, the cockpit's 30-day
 throughput) with no plugin in the engine; never present analytics as current. Since 0.29.0 Pulse
 reads Camunda 8 clusters from 8.9 on; since 0.37.0 Pulse CLI reaches one with `pulse ping` and
-`pulse status` only. Since 0.38.0 a cluster whose profile says `"readOnly": false` takes one write,
-the retry of an incident: `engine_retry_incident` and the cockpit's Retry in `operations` and
-`admin` on a server with OAuth, and Pulse for VS Code and Orca under their own write rules (beyond
-your machine only with a person's Basic login). The web app and Pulse CLI only read a cluster, and
-a profile without that key stays read-only, so never call a cluster read-only without that
-condition. The Pulse page, the Pulse CLI page and the Execute page say so, while the
-landing stays on Camunda 7, CIB seven and Operaton.
+`pulse status` only. A cluster whose profile says `"readOnly": false` takes three writes on a
+server with OAuth: since 0.38.0 the retry of an incident and since 0.39.0 the change of a variable
+(`engine_retry_incident`, `engine_change_variable`, the cockpit's Retry and Edit) in `operations`
+and `admin`, and since 0.39.0 the cancel of a root instance (`engine_cancel_process_instance`, the
+cockpit's Cancel instance) in `admin` alone. Pulse for VS Code and Orca offer the retry and the
+change of a variable, no cancel, under their own write rules (beyond your machine only with a
+person's Basic login). The web app and Pulse CLI only read a cluster, and a profile without that
+key stays read-only, so never call a cluster read-only without that condition. Since 0.39.0 a
+destructive or bulk write (every `admin` write but a suspension) first answers with its plan and
+writes only with the token the server signed for that plan, engine and caller, and Pulse CLI has
+no binary and no Homebrew install for Intel Macs, which take the npm package or the image.
+The web app's incident screen (`/app/incidents`) groups every engine's open incidents by process
+and cause; 0.40.0 removed `/app/fleet` and the old cause address. The Pulse page, the Pulse CLI
+page and the Execute page say so, while the landing stays on Camunda 7, CIB seven and Operaton.
 
 ## One list of phases and tools
 
