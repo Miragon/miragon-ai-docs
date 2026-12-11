@@ -112,7 +112,7 @@ proof:
     link: https://github.com/Miragon/pulse
   - icon: container
     title: Docker image
-    text: ghcr.io/miragon/pulse-server for amd64 and arm64, tag 0.40.0, pullable without login.
+    text: ghcr.io/miragon/pulse-server for amd64 and arm64, tag 0.41.0, pullable without login.
     link: https://github.com/Miragon/pulse/pkgs/container/pulse-server
   - icon: workflow
     title: Camunda 8 in CI
@@ -120,7 +120,7 @@ proof:
     link: https://github.com/Miragon/pulse/actions/workflows/engines-camunda8.yml
   - icon: boxes
     title: npm packages
-    text: "@miragon/pulse-engine-connector and @miragon/pulse-widget-shell, both at 0.40.0."
+    text: "@miragon/pulse-engine-connector and @miragon/pulse-widget-shell, both at 0.41.0."
     link: https://www.npmjs.com/package/@miragon/pulse-engine-connector
 fits:
   - eyebrow: Phase
@@ -194,7 +194,7 @@ docs:
 <PageSection eyebrow="Safety" title="Read-only until your team decides otherwise" intro="The AI collects the state of your engines and proposes the next step. Whether it may change anything depends on the toolset the server runs with, and widgets hide the buttons for actions the toolset does not allow.">
   <CardGrid items={frontmatter.toolsets} />
 
-Deployments need `admin` plus `ENGINE_ALLOW_DEPLOYMENTS=true`. Since 0.39.0 a destructive or bulk write, every `admin` write but a suspension, first answers with its plan and sends nothing. It writes only when a second call carries the token the server signed for that plan, engine and caller. A Camunda 8 cluster takes three writes, and only where its profile says `"readOnly": false` on a server with OAuth: the retry of an incident (`engine_retry_incident`) and the change of a variable (`engine_change_variable`) in `operations` and `admin`, the cancel of a root instance (`engine_cancel_process_instance`) in `admin` alone. A profile without that key stays read-only, so an upgrade turns no cluster writable. Each caller writes with the rights of the server's own client, which needs `UPDATE_PROCESS_INSTANCE` on the cluster, and `CANCEL_PROCESS_INSTANCE` for the cancel. Every write leaves an audit line in the server's log that names its caller and a reference, which a write to a cluster also sends as its `operationReference`.
+Deployments need `admin` plus `ENGINE_ALLOW_DEPLOYMENTS=true`. Since 0.39.0 a destructive or bulk write, every `admin` write but a suspension, first answers with its plan and sends nothing. It writes only when a call with the same arguments carries the token the server signed for that plan, engine and caller. The server spends no token, so sending that call again can repeat the write. A Camunda 8 cluster takes three writes, and only where its profile says `"readOnly": false` on a server with OAuth: the retry of an incident (`engine_retry_incident`) and the change of a variable (`engine_change_variable`) in `operations` and `admin`, the cancel of a root instance (`engine_cancel_process_instance`) in `admin` alone. A profile without that key stays read-only, so an upgrade turns no cluster writable. Each caller writes with the rights of the server's own client, which needs `UPDATE_PROCESS_INSTANCE` on the cluster, and `CANCEL_PROCESS_INSTANCE` for the cancel. Every write leaves an audit line in the server's log that names its caller and a reference, which a write to a cluster also sends as its `operationReference`.
 
 Because the default cannot change an engine, you can hand Pulse to a wider group, such as support or product owners. People without an AI chat can use the server's read-only [web app](https://miragon.github.io/pulse/web/) under `/app`, signed in through its identity provider.
 
@@ -204,7 +204,7 @@ Because the default cannot change an engine, you can hand Pulse to a wider group
   <PillButton href="https://miragon.github.io/pulse/mcp/getting-started#run-it-on-your-own-engine" label="Get started" />
 </PageSection>
 
-<PageSection eyebrow="Status" title="Where Pulse stands on 10 December 2026" intro="Pulse is at v0.40.0 (released 10 December 2026) and pre-1.0. Ten of the thirteen minor releases since 0.27.0 list breaking changes, such as the removed analytics module, renamed OAuth variables, a new profile format for several engines and, in 0.39.0, a plan before each destructive or bulk write, so pin the image tag you run. The public playground may run an older release.">
+<PageSection eyebrow="Status" title="Where Pulse stands on 11 December 2026" intro="Pulse is at v0.41.0 (released 11 December 2026) and pre-1.0. Eleven of the fourteen minor releases since 0.27.0 list breaking changes, such as the removed analytics module, renamed OAuth variables, a new profile format for several engines and, in 0.39.0, a plan before each destructive or bulk write, so pin the image tag you run. The public playground may run an older release.">
   <FeatureList items={frontmatter.status} />
 </PageSection>
 

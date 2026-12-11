@@ -110,8 +110,10 @@ change of a variable, no cancel, under their own write rules (beyond your machin
 person's Basic login). The web app and Pulse CLI only read a cluster, and a profile without that
 key stays read-only, so never call a cluster read-only without that condition. Since 0.39.0 a
 destructive or bulk write (every `admin` write but a suspension) first answers with its plan and
-writes only with the token the server signed for that plan, engine and caller, and Pulse CLI has
-no binary and no Homebrew install for Intel Macs, which take the npm package or the image.
+writes only with the token the server signed for that plan, engine and caller. The server spends no
+token, so the same call sent again can write again, as `docs/mcp/operations.md` says since 0.41.0:
+never call it a one-time token. Since 0.39.0 Pulse CLI has no binary and no Homebrew install for
+Intel Macs, which take the npm package or the image.
 The web app's incident screen (`/app/incidents`) groups every engine's open incidents by process
 and cause; 0.40.0 removed `/app/fleet` and the old cause address. The Pulse page, the Pulse CLI
 page and the Execute page say so, while the landing stays on Camunda 7, CIB seven and Operaton.
