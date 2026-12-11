@@ -21,7 +21,7 @@ artefact:
   src: /screens/designiq-editor.jpg
   alt: The designIQ BPMN editor in the browser with the example process order-to-cash in three lanes and the modelling palette on the left. Above the canvas sit the file name order-to-cash.bpmn, the Live status, the Workshop switch, the Diagram and XML views and the icon buttons for todos, AI analysis and release.
   url: localhost:8301/r/Miragon/design-iq/f/process-documentation/processes/order-to-cash.bpmn
-  caption: designIQ v5.18.1 from the Docker one-liner under Get started, with the example model order-to-cash. Taken on 2026-12-05.
+  caption: designIQ v5.21.0 from the Docker one-liner under Get started, with the example model order-to-cash. Taken on 2026-12-11.
 compare:
   before:
     title: Today
@@ -57,14 +57,20 @@ agent:
     title: Validated saves
     text: Every save is validated and never overwrites an edit someone made in the meantime.
   - icon: route
-    title: Edits by element id, opt-in
-    text: With LIVE_MCP_BPMN_EDIT=1, the agent changes BPMN elements by id through bpmn-cli, and your hand-drawn layout stays.
+    title: Edits by element id
+    text: With LIVE_MCP_BPMN_EDIT=1 on the server, and always in designIQ local, the agent changes BPMN elements by id through bpmn-cli, and your hand-drawn layout stays.
+  - icon: check-circle
+    title: Decision checks without test data
+    text: The decision analysis reports FEEL that does not parse and rules that can never fire. Since v5.21.0 it also names two rules of a UNIQUE table that one input matches together, with that input.
   - icon: ticket
     title: Todos on models and their elements
     text: People and agents file todos on models of every notation but DMN and boards, with your repo's issue templates. Each todo is an issue on GitHub or GitLab, and a todo on an element shows as a badge on it.
   - icon: eye
     title: Read-only where you need it
     text: LIVE_MCP_READONLY=1 removes the write tools, and npx @miragon/design-iq-mcp reads any checkout without a running host.
+  - icon: package
+    title: designIQ local in Claude Desktop
+    text: Since v5.19.0 each release carries designIQ local, a Claude Desktop extension (named Miragon Design there since v5.21.0) that edits the models in a folder on your computer and opens their modelers, without a server, a login or git. It is not signed yet, and on Windows it is a preview.
 notations:
   - icon: workflow
     title: BPMN and DMN
@@ -90,10 +96,10 @@ status:
     text: Login, private repos and releases need an OIDC provider and a git connection, which is your own GitHub App, a GitLab access token or both. Without a git connection, the repo has to be public.
   - icon: route
     title: Semantic BPMN editing behind a flag
-    text: Opt-in with LIVE_MCP_BPMN_EDIT=1 since v5.3.0, and off by default until an A/B benchmark has run.
+    text: On the server, opt-in with LIVE_MCP_BPMN_EDIT=1 since v5.3.0, and off by default until an A/B benchmark has run. designIQ local edits processes this way without a flag.
   - icon: play
     title: No playground yet
-    text: A hosted playground is an open issue. The Docker one-liner above is the way to try designIQ.
+    text: A hosted playground is an open issue. The Docker one-liner above is the way to try the workspace, and designIQ local tries it on your computer without a server.
   - icon: book
     title: Skills for BPMN and workshops
     text: Seven of the eight Claude skills in the starter repo cover BPMN, and collaborative-modeling supports workshops in any notation. No other notation has a skill of its own yet.
@@ -112,15 +118,15 @@ proof:
     link: https://github.com/Miragon/process-documentation-starter
   - icon: plug
     title: "@miragon/design-iq-mcp"
-    text: The read-only MCP server on npm, at 5.18.1.
+    text: The read-only MCP server on npm, at 5.21.0.
     link: https://www.npmjs.com/package/@miragon/design-iq-mcp
   - icon: check-circle
     title: "@miragon/design-iq-validator"
-    text: The content repo validator on npm, at 5.18.1.
+    text: The content repo validator on npm, at 5.21.0.
     link: https://www.npmjs.com/package/@miragon/design-iq-validator
   - icon: history
     title: Releases
-    text: v5.18.1 of 3 December 2026 and every release before it, with notes. Since v5.18.0 each one carries the VS Code extension (Developer Preview) as a .vsix.
+    text: v5.21.0 of 10 December 2026 and every release before it, with notes. Each carries the VS Code extension (Developer Preview) as a .vsix since v5.18.0, and designIQ local as a .mcpb since v5.19.0.
     link: https://github.com/Miragon/design-iq/releases
 fits:
   - eyebrow: Phase
@@ -133,7 +139,7 @@ fits:
     link: /tools/analyzr/
   - eyebrow: Same phase
     title: bpmn-cli
-    text: The engine behind the opt-in semantic BPMN editing, where the agent changes elements by id and your hand-drawn layout stays.
+    text: The engine behind the semantic BPMN editing (opt-in on the server), where the agent changes elements by id and your hand-drawn layout stays.
     link: /tools/bpmn-cli/
   - eyebrow: Next phase
     title: Implement
@@ -160,6 +166,10 @@ docs:
     title: MCP integration guide
     text: How an AI client signs in, every MCP tool and the inline modeler widgets.
     link: https://miragon.github.io/design-iq/mcp-integration
+  - icon: package
+    title: designIQ local
+    text: How you download, check and install the Claude Desktop extension, and where its modelers show.
+    link: https://miragon.github.io/design-iq/designiq-local
 ---
 
 <PageSection tone="tint" eyebrow="The problem" title="Process models live outside the repo your team reviews in" intro="Process models usually live in a separate modelling tool, away from the repo your developers work in. One person at a time works on a diagram there, and nobody signs it off in a pull request. An AI assistant either cannot see the current model, or it rewrites the whole BPMN XML when it changes one. In review, a DMN change arrives as an XML diff, where a >= that became > is easy to miss.">
@@ -170,7 +180,7 @@ docs:
   <StepList items={frontmatter.steps} />
 </PageSection>
 
-<PageSection tone="tint" eyebrow="AI in the workspace" title="Your AI works on the model your team has open" intro="AI clients use the same server as the browser. With more than 30 MCP tools they read, validate and save every notation, simulate and test DMN, file todos and open the release pull request.">
+<PageSection tone="tint" eyebrow="AI in the workspace" title="Your AI works on the model your team has open" intro="On the server, AI clients use the same server as the browser. With more than 30 MCP tools they read, validate and save every notation, simulate and test DMN, file todos and open the release pull request.">
   <FeatureList items={frontmatter.agent} />
 </PageSection>
 
@@ -182,7 +192,7 @@ docs:
   <PillButton href="https://miragon.github.io/design-iq/getting-started" label="Get started" />
 </PageSection>
 
-<PageSection eyebrow="Status" title="Where designIQ stands on 5 December 2026" intro="The self-hosted platform is at v5.18.1, released on 3 December 2026. Version 5.18.0 of 2 December added GitLab as a git host and the sign-in of AI clients at your identity provider. The repo (MIT licence) and the Docker image are public.">
+<PageSection eyebrow="Status" title="Where designIQ stands on 10 December 2026" intro="The self-hosted platform is at v5.21.0, released on 10 December 2026. Since v5.19.0 of 7 December, each release also carries designIQ local, a Claude Desktop extension that needs no server. The repo (MIT licence) and the Docker image are public.">
   <FeatureList items={frontmatter.status} />
 
 Follow the playground in [issue #43](https://github.com/Miragon/design-iq/issues/43).
@@ -198,7 +208,7 @@ Follow the playground in [issue #43](https://github.com/Miragon/design-iq/issues
 </PageSection>
 
 <PageSection tone="tint" eyebrow="Docs" title="The full reference is in the docs">
-  <CardGrid items={frontmatter.docs} />
+  <CardGrid items={frontmatter.docs} columns={4} />
 </PageSection>
 
 <CtaBox title="Run designIQ on your own repos." text="Tell us where your process models live today and who signs them off. We go through what designIQ covers for your team and what it does not cover yet." note="A 30-minute first call." />

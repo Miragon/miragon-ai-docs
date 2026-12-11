@@ -18,7 +18,7 @@ hero:
       link: /#contact
 artefact:
   type: terminal
-  title: bpmn-to-code 7.1.0 · Gradle
+  title: bpmn-to-code 7.2.1 · Gradle
   lines:
     - { cmd: "grep -n ORDER_BIKE src/main/kotlin/OrderBikeWorker.kt" }
     - { out: "9:@ExternalTaskSubscription(ServiceTasks.MIRAVELO_ORDER_BIKE)" }
@@ -26,12 +26,12 @@ artefact:
     - { out: "> Task :generateBpmnModelApi" }
     - { out: "  Generated: bikeLeasing (from bike-leasing.bpmn)" }
     - { out: "> Task :compileKotlin" }
-    - { out: "BUILD SUCCESSFUL in 994ms", tone: ok }
+    - { out: "BUILD SUCCESSFUL in 2s", tone: ok }
     - { note: "in the model, the topic becomes miravelo.placeBikeOrder" }
     - { cmd: "./gradlew build" }
     - { out: "> Task :compileKotlin FAILED", tone: err }
     - { out: "e: file:///tmp/miravelo/src/main/kotlin/OrderBikeWorker.kt:9:40 Unresolved reference 'MIRAVELO_ORDER_BIKE'.", tone: err }
-    - { out: "BUILD FAILED in 1s", tone: err }
+    - { out: "BUILD FAILED in 2s", tone: err }
 compare:
   before:
     title: Today
@@ -118,11 +118,11 @@ proof:
     link: https://github.com/Miragon/bpmn-to-code
   - icon: package
     title: Gradle Plugin Portal
-    text: The plugin io.miragon.bpmn-to-code-gradle, version 7.1.0.
+    text: The plugin io.miragon.bpmn-to-code-gradle, version 7.2.1.
     link: https://plugins.gradle.org/plugin/io.miragon.bpmn-to-code-gradle
   - icon: package
     title: Maven Central
-    text: "The Maven plugin io.miragon:bpmn-to-code-maven, the runtime and the testing library, version 7.1.0."
+    text: "The Maven plugin io.miragon:bpmn-to-code-maven, the runtime and the testing library, version 7.2.1."
     link: https://central.sonatype.com/artifact/io.miragon/bpmn-to-code-maven
   - icon: globe
     title: Web app
@@ -130,7 +130,7 @@ proof:
     link: https://bpmn-to-code.miragon.io/static/index.html
   - icon: terminal
     title: Command-line tool
-    text: The release zips for Linux, macOS and Windows, version 7.1.0, each with its own Java runtime.
+    text: The release zips for Linux, macOS and Windows, version 7.2.1, each with its own Java runtime.
     link: https://github.com/Miragon/bpmn-to-code/releases/latest
   - icon: tree
     title: Blueprint on CIB seven
@@ -164,7 +164,7 @@ fits:
 docs:
   - icon: list
     title: Generated API
-    text: What the generated files contain and how to use them.
+    text: What the generated files contain, how to use them and how JaCoCo or ArchUnit recognise them.
     link: https://miragon.github.io/bpmn-to-code/guide/generated-api
   - icon: route
     title: Process paths
@@ -203,7 +203,7 @@ docs:
   </div>
 </PageSection>
 
-<PageSection eyebrow="Status" title="Where bpmn-to-code stands on 5 December 2026" intro="bpmn-to-code is at 7.1.0, released on 30 November 2026 to the Gradle Plugin Portal and Maven Central. The repository is public under the MIT licence. Major versions bring breaking changes (7.0.0 removed the Process JSON and made every Maven parameter required), and the docs have a migration guide for each.">
+<PageSection eyebrow="Status" title="Where bpmn-to-code stands on 10 December 2026" intro="bpmn-to-code is at 7.2.1, released on 10 December 2026 to the Gradle Plugin Portal and Maven Central. Since 7.2.0 each generated Process API and shared object in Kotlin and Java carries @GeneratedByBpmnToCode, which JaCoCo leaves out of coverage. Since 7.2.1 it also generates the API of a model with an ad hoc sub-process, the element agentic processes use for their AI agent. The repository is public under the MIT licence. Major versions bring breaking changes (7.0.0 removed the Process JSON and made every Maven parameter required), and the docs have a migration guide for each.">
   <FeatureList items={frontmatter.status} columns={3} />
 </PageSection>
 
