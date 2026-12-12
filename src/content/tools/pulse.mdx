@@ -1,6 +1,6 @@
 ---
 title: Pulse
-description: Pulse is a self-hosted MCP server that lets Claude, ChatGPT or any other MCP client read and operate your Camunda 7, CIB seven and Operaton engines and read Camunda 8 clusters, with answers as widgets in the chat.
+description: Pulse is a self-hosted MCP server that lets Claude, ChatGPT or any other MCP client read and operate your Camunda 7, CIB seven and Operaton engines and read Camunda 8 clusters, with three writes there if you allow them and answers as widgets in the chat.
 eyebrow: { phase: Execute, link: /execute/ }
 hero:
   name: Pulse
@@ -44,17 +44,23 @@ steps:
 camunda8:
   - icon: dashboard
     title: In the chat's cockpit
-    text: Since 0.36.0 the cockpit shows a cluster's overview, its incidents and their causes, a process with its counts on the diagram, its running instances and an instance with its history.
+    text: Since 0.36.0 the cockpit shows a cluster's overview, its incidents and their causes, a process with its counts on the diagram, its running instances and an instance with its history. Since 0.37.0 it also lists the cluster's jobs, those without retries first, and counts each element's open user tasks.
   - icon: chat
     title: The model's tools
-    text: The engine list names a cluster. The tools for the status, a process's numbers, the counts per element, the diagram XML and the JSON of screens and boards read one too. The other tools stay with Camunda 7, CIB seven and Operaton, ticket drafts and the instance diagnosis included.
+    text: The engine list names a cluster. The tools for the status, a process's numbers, the counts per element, the diagram XML and the JSON of screens and boards read one. Since 0.37.0 ticket drafts, the instance diagnosis and an instance's variables read one too. The status and the counts include jobs without retries and open user tasks, and the screens list a cluster's jobs and tasks. Apart from the writes below, the other tools stay with Camunda 7, CIB seven and Operaton.
   - icon: monitor
-    title: Outside the chat
-    text: The web app reads a cluster on every page but the jobs page. Pulse for VS Code and Pulse for Orca show its processes, instances and incidents with badges on the diagram.
+    title: In the web app and the editors
+    text: Since 0.37.0 the web app reads a cluster on every page, its jobs page included. Pulse for VS Code and Pulse for Orca show its processes, instances and incidents with badges on the diagram.
+  - icon: terminal
+    title: In the terminal
+    text: Since 0.37.0 Pulse CLI reaches a cluster through a profile with the flavor camunda8, signed in with Basic auth, a token or an API client's credentials. There, pulse ping reads its version and pulse status gives the same status as the chat.
+  - icon: refresh
+    title: Writes, where you allow them
+    text: 'Since 0.38.0 a cluster whose profile says "readOnly": false takes the retry of an incident whose job has no retries left, and since 0.39.0 the change of a variable in an instance''s own scope and the cancel of a root instance. In the chat they need a server with OAuth: engine_retry_incident, engine_change_variable and the cockpit''s Retry and Edit come with the toolsets operations and admin, engine_cancel_process_instance and the cockpit''s Cancel instance with admin alone. Pulse for VS Code and Pulse for Orca offer the retry and the change of a variable under their own write rules, beyond your machine only with a person''s Basic login. The web app and Pulse CLI only read a cluster.'
 surfaces:
   - icon: monitor
     title: Web app
-    text: The cockpit and the boards as pages under /app, for support and operations teams without an AI chat. It only reads, and people sign in through the identity provider that protects the server. The public playground runs without one, so it has no web app.
+    text: The cockpit and the boards as pages under /app, for support and operations teams without an AI chat. Its incident screen groups the open incidents of every engine, a Camunda 8 cluster's included, by process and cause. It only reads, and people sign in through the identity provider that protects the server. The public playground runs without one, so it has no web app.
     link: https://miragon.github.io/pulse/web/
   - icon: code
     title: Pulse for VS Code and Orca
@@ -77,7 +83,7 @@ toolsets:
     text: The default behind OAuth. Adds starting instances, completing tasks, retries and resolving incidents.
   - icon: key
     title: admin
-    text: Only when an operator names it. Adds deletions, modifications with the activity instance tree they need, suspensions, migrations and signals.
+    text: Only when an operator names it. Adds deletions, cancels, modifications with the activity instance tree they need, suspensions, migrations and signals.
 status:
   - icon: ticket
     title: Drafts, never files
@@ -89,8 +95,8 @@ status:
     title: No process mining
     text: Pulse's process numbers have neither waiting times per activity nor variants, so it is no tool for Optimize.
   - icon: server
-    title: Camunda 8 read-only
-    text: Pulse reads and operates Camunda 7, CIB seven and Operaton. It reads Camunda 8 clusters from 8.9 on without writing, and their durations and job figures stay empty.
+    title: Three writes on Camunda 8
+    text: "Pulse reads and operates Camunda 7, CIB seven and Operaton. On a Camunda 8 cluster from 8.9 on it reads, and where the cluster's profile allows it, it writes three things: the retry of an incident, the change of a variable and the cancel of a root instance. A cluster's durations and the job executor's backlog stay empty."
 proof:
   - icon: play
     title: Playground
@@ -106,15 +112,15 @@ proof:
     link: https://github.com/Miragon/pulse
   - icon: container
     title: Docker image
-    text: ghcr.io/miragon/pulse-server for amd64 and arm64, tag 0.36.1, pullable without login.
+    text: ghcr.io/miragon/pulse-server for amd64 and arm64, tag 0.42.0, pullable without login.
     link: https://github.com/Miragon/pulse/pkgs/container/pulse-server
   - icon: workflow
     title: Camunda 8 in CI
-    text: Pulse tests its Camunda 8 reads every night against Camunda 8.9 and 8.10.
+    text: Pulse tests its Camunda 8 reads and its three writes every night against Camunda 8.9 and 8.10.
     link: https://github.com/Miragon/pulse/actions/workflows/engines-camunda8.yml
   - icon: boxes
     title: npm packages
-    text: "@miragon/pulse-engine-connector and @miragon/pulse-widget-shell, both at 0.36.1."
+    text: "@miragon/pulse-engine-connector and @miragon/pulse-widget-shell, both at 0.42.0."
     link: https://www.npmjs.com/package/@miragon/pulse-engine-connector
 fits:
   - eyebrow: Phase
@@ -123,7 +129,7 @@ fits:
     link: /execute/
   - eyebrow: Same repo
     title: Pulse CLI
-    text: The CLI without a server, for developers, coding agents and CI. It works with Camunda 7, CIB seven and Operaton, not Camunda 8.
+    text: The CLI without a server, for developers, coding agents and CI. It works with Camunda 7, CIB seven and Operaton, and on a Camunda 8 cluster it runs pulse ping and pulse status.
     link: /tools/pulse-cli/
   - eyebrow: Your own systems
     title: Solution templates
@@ -140,7 +146,7 @@ docs:
     link: https://miragon.github.io/pulse/mcp/boards
   - icon: network
     title: Camunda 8
-    text: Clusters from 8.9 on, read-only, on boards, in the cockpit and in the web app.
+    text: Clusters from 8.9 on, on boards, in the cockpit and in the web app, and the retry, variable change and cancel they take.
     link: https://miragon.github.io/pulse/mcp/camunda8
   - icon: chart
     title: Claude artifacts
@@ -168,7 +174,7 @@ docs:
   <CompareCards before={frontmatter.compare.before} after={frontmatter.compare.after} />
 </PageSection>
 
-<PageSection align="center" eyebrow="How it works" title="Ask in the chat, get the engine's answer as a widget" intro="Pulse works on Camunda 7, CIB seven and Operaton and reads Camunda 8 clusters from 8.9 on, without writing to them.">
+<PageSection align="center" eyebrow="How it works" title="Ask in the chat, get the engine's answer as a widget" intro="Pulse works on Camunda 7, CIB seven and Operaton. It reads Camunda 8 clusters from 8.9 on, and where a cluster's profile allows it, Pulse retries an incident, changes a variable or cancels a root instance there.">
   <StepList items={frontmatter.steps} />
 </PageSection>
 
@@ -177,8 +183,8 @@ docs:
   <TryItOut />
 </PageSection>
 
-<PageSection eyebrow="Camunda 8" title="What Pulse shows of a Camunda 8 cluster" intro="Pulse reads Camunda 8.9 and later through the Orchestration Cluster REST API, beside your Camunda 7, CIB seven and Operaton engines.">
-  <FeatureList items={frontmatter.camunda8} columns={3} />
+<PageSection eyebrow="Camunda 8" title="What Pulse does with a Camunda 8 cluster" intro="Pulse reads Camunda 8.9 and later through the Orchestration Cluster REST API, beside your Camunda 7, CIB seven and Operaton engines.">
+  <FeatureList items={frontmatter.camunda8} columns={2} />
 </PageSection>
 
 <PageSection tone="tint" eyebrow="Beyond the chat" title="Your engines outside the chat" intro="Not everyone who asks has an AI chat open. Pulse also reaches your engines from a browser and from your editor, and with its UI kit you build pages of your own.">
@@ -188,7 +194,9 @@ docs:
 <PageSection eyebrow="Safety" title="Read-only until your team decides otherwise" intro="The AI collects the state of your engines and proposes the next step. Whether it may change anything depends on the toolset the server runs with, and widgets hide the buttons for actions the toolset does not allow.">
   <CardGrid items={frontmatter.toolsets} />
 
-Deployments need `admin` plus `ENGINE_ALLOW_DEPLOYMENTS=true`, and a Camunda 8 cluster takes no write under any toolset. Because the default cannot change an engine, you can hand Pulse to a wider group, such as support or product owners. People without an AI chat can use the server's read-only [web app](https://miragon.github.io/pulse/web/) under `/app`, signed in through its identity provider.
+Deployments need `admin` plus `ENGINE_ALLOW_DEPLOYMENTS=true`. Since 0.39.0 a destructive or bulk write, every `admin` write but a suspension, first answers with its plan and sends nothing. It writes only when a call with the same arguments carries the token the server signed for that plan, engine and caller. The server spends no token, so sending that call again can repeat the write. A Camunda 8 cluster takes three writes, and only where its profile says `"readOnly": false` on a server with OAuth: the retry of an incident (`engine_retry_incident`) and the change of a variable (`engine_change_variable`) in `operations` and `admin`, the cancel of a root instance (`engine_cancel_process_instance`) in `admin` alone. A profile without that key stays read-only, so an upgrade turns no cluster writable. Each caller writes with the rights of the server's own client, which needs `UPDATE_PROCESS_INSTANCE` on the cluster, and `CANCEL_PROCESS_INSTANCE` for the cancel. Every write leaves an audit line in the server's log that names its caller and a reference, which a write to a cluster also sends as its `operationReference`.
+
+Because the default cannot change an engine, you can hand Pulse to a wider group, such as support or product owners. People without an AI chat can use the server's read-only [web app](https://miragon.github.io/pulse/web/) under `/app`, signed in through its identity provider.
 
 </PageSection>
 
@@ -196,7 +204,7 @@ Deployments need `admin` plus `ENGINE_ALLOW_DEPLOYMENTS=true`, and a Camunda 8 c
   <PillButton href="https://miragon.github.io/pulse/mcp/getting-started#run-it-on-your-own-engine" label="Get started" />
 </PageSection>
 
-<PageSection eyebrow="Status" title="Where Pulse stands on 6 December 2026" intro="Pulse is at v0.36.1 (released 6 December 2026) and pre-1.0. Seven of the nine minor releases since 0.27.0 list breaking changes, such as the removed analytics module, renamed OAuth variables and a new profile format for several engines, so pin the image tag you run. The public playground may run an older release.">
+<PageSection eyebrow="Status" title="Where Pulse stands on 12 December 2026" intro="Pulse is at v0.42.0 (released 12 December 2026) and pre-1.0. Twelve of the fifteen minor releases since 0.27.0 list breaking changes, such as the removed analytics module, renamed OAuth variables, a new profile format for several engines and, in 0.39.0, a plan before each destructive or bulk write, so pin the image tag you run. The public playground may run an older release.">
   <FeatureList items={frontmatter.status} />
 </PageSection>
 
