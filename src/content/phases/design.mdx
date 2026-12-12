@@ -34,11 +34,11 @@ tools:
     text:
       - designIQ is a self-hostable workspace on top of your GitHub or GitLab repo. Your team edits models live in the browser while AI assistants work on the same models over MCP, in eight notations from BPMN and DMN to Event Storming, seven of them with a visual modeler, and on boards that show several models on one canvas.
       - A release validates the files you select and opens a pull request (a merge request on GitLab), so merging is the approval, and CODEOWNERS and branch protection decide who may merge. For a DMN change, the pull request lists every test case in `<decision>.tests.yaml` whose answer changed, so your reviewer sees the changed answers next to the XML diff.
-    status: v5.18.1 (released 2026-12-03), repo (MIT) and Docker image public. The hosted service is pre-GA, with no launch date yet.
+    status: v5.21.0 (released 2026-12-10), repo (MIT) and Docker image public. Since v5.19.0 each release also carries designIQ local, a Claude Desktop extension that needs no server. The hosted service is pre-GA, with no launch date yet.
   - tool: bpmn-cli
     text:
       - With bpmn-cli, an agent names the element and the operation, for example `bpmn add order.bpmn userTask "Check invoice" --after startEvent_orderReceived`, and the tool writes the XML. bpmn-cli refuses a change that would add a structural error and keeps a hand-drawn layout in place. `bpmn render` draws the result as an image, so the agent can look at what it did. What comes out is a plain `.bpmn` file with readable ids such as `userTask_checkInvoice` and small Git diffs, and it opens in Camunda Modeler.
-      - Inside designIQ, bpmn-cli is the engine behind the opt-in semantic BPMN editing (since designIQ v5.3.0, off by default until an A/B benchmark has run). On its own, bpmn-cli runs in any shell or as a Claude Code plugin. Its `bpmn validate` checks the deploy rules of Camunda 7, CIB seven, Operaton or Camunda 8 and runs your project's `.bpmnlintrc`, and `--strict` stops a pipeline when a rule fails, so the tool reaches into [Implement](/implement/) too.
+      - Inside designIQ, bpmn-cli is the engine behind the semantic BPMN editing. On the server it is opt-in (since designIQ v5.3.0, off by default until an A/B benchmark has run), and designIQ local uses it without a flag. On its own, bpmn-cli runs in any shell or as a Claude Code plugin. Its `bpmn validate` checks the deploy rules of Camunda 7, CIB seven, Operaton or Camunda 8 and runs your project's `.bpmnlintrc`, and `--strict` stops a pipeline when a rule fails, so the tool reaches into [Implement](/implement/) too.
     status: 0.10.0 on npm (released 2026-11-02), pre-1.0. Minor versions can still bring breaking changes, as 0.10.0 did.
 human:
   - icon: cog
