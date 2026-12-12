@@ -18,7 +18,7 @@ hero:
       link: /#contact
 artefact:
   type: terminal
-  title: bpmn-cli 0.10.0 · pulse-cli 0.36.0
+  title: bpmn-cli 0.10.0 · pulse-cli 0.42.0
   lines:
     - { note: "asked to make payment.bpmn deployable, the bpmn skill runs" }
     - { cmd: "bpmn validate payment.bpmn --strict" }
@@ -74,7 +74,7 @@ status:
     text: Neither plugin writes the worker or delegate code that the topics and job types point to. The Agent Skills of bpmn-to-code (beta) do.
   - icon: server
     title: Camunda 8 stops at validation
-    text: Camunda 8 gets modelling and validation only. Neither plugin deploys to or runs on it.
+    text: Camunda 8 gets modelling and validation only. Neither plugin deploys a model to it or runs one there.
   - icon: file
     title: No DMN skill
     text: Decision tables get no skill of their own.
@@ -110,7 +110,7 @@ proof:
     link: https://www.npmjs.com/package/@miragon/bpmn-cli
   - icon: package
     title: "@miragon/pulse-cli"
-    text: The CLI behind the pulse-cli skill, 0.36.0 on npm (released 2026-12-04).
+    text: The CLI behind the pulse-cli skill, 0.42.0 on npm (released and published 2026-12-12).
     link: https://www.npmjs.com/package/@miragon/pulse-cli
 fits:
   - eyebrow: Phase
@@ -179,7 +179,7 @@ Claude Code does not update these plugins on its own. After a release, refresh t
 
 </PageSection>
 
-<PageSection eyebrow="Status" title="Where the skills stand" intro="As of 5 December 2026, bpmn-cli 0.10.0 (released 2026-11-02) and Pulse CLI 0.36.0 (released 2026-12-04) are the latest releases, public under the MIT licence, and each plugin carries the version of its CLI on npm. Both are pre-1.0, and both have shipped breaking changes in minor releases.">
+<PageSection eyebrow="Status" title="Where the skills stand" intro="As of 12 December 2026, bpmn-cli 0.10.0 (released 2026-11-02) and Pulse CLI 0.42.0 (released 2026-12-12) are the latest releases, public under the MIT licence, and each plugin carries the version of its CLI on npm. Both are pre-1.0, and both have shipped breaking changes in minor releases.">
   <FeatureList items={frontmatter.status} columns={3} />
 </PageSection>
 

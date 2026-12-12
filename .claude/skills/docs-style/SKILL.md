@@ -100,7 +100,30 @@ tool, `@miragon/pulse-analytics-connector` and the engine plugin
 `io.miragon.mcp:cibseven-history-metrics` (0.27.1 is their last version). Pulse's figures now come
 from the engine REST API (`engine_process_stats`, `engine_activity_counts`, the cockpit's 30-day
 throughput) with no plugin in the engine; never present analytics as current. Since 0.29.0 Pulse
-reads Camunda 8 clusters from 8.9 on, read-only; Pulse CLI does not support Camunda 8. The Pulse
+reads Camunda 8 clusters from 8.9 on; since 0.37.0 Pulse CLI reaches one with `pulse ping` and
+`pulse status` only. A cluster whose profile says `"readOnly": false` takes three writes on a
+server with OAuth: since 0.38.0 the retry of an incident and since 0.39.0 the change of a variable
+(`engine_retry_incident`, `engine_change_variable`, the cockpit's Retry and Edit) in `operations`
+and `admin`, and since 0.39.0 the cancel of a root instance (`engine_cancel_process_instance`, the
+cockpit's Cancel instance) in `admin` alone. Pulse for VS Code and Orca offer the retry and the
+change of a variable, no cancel, under their own write rules (beyond your machine only with a
+person's Basic login). The web app and Pulse CLI only read a cluster, and a profile without that
+key stays read-only, so never call a cluster read-only without that condition. Since 0.39.0 a
+destructive or bulk write (every `admin` write but a suspension) first answers with its plan and
+writes only with the token the server signed for that plan, engine and caller. The server spends no
+token, so the same call sent again can write again, as `docs/mcp/operations.md` says since 0.41.0:
+never call it a one-time token. Since 0.39.0 Pulse CLI has no binary and no Homebrew install for
+Intel Macs, which take the npm package or the image. Since 0.42.0 `pulse completion` prints Pulse
+CLI's shell completion for bash, zsh, fish and PowerShell; the Homebrew formula installs it for
+bash, zsh and fish; it completes groups, commands, options and fixed values, never ids, profile
+names or file names. Since 0.42.0 an engine of the Camunda 7 REST API that accepts only bearer
+tokens connects from Pulse for VS Code, Pulse for Orca and Pulse CLI through a profile with
+`clientCredentials` (Pulse for VS Code takes the secret from Set Credentials, Pulse for Orca from
+its panel's login form, never from `.pulse.json`), and Pulse for VS Code signs a person in for an
+`oauth` profile in the browser. Pulse for Orca signs no one in, and the MCP server refuses such a
+client credentials profile, so never say the server takes it.
+The web app's incident screen (`/app/incidents`) groups every engine's open incidents by process
+and cause; 0.40.0 removed `/app/fleet` and the old cause address. The Pulse page, the Pulse CLI
 page and the Execute page say so, while the landing stays on Camunda 7, CIB seven and Operaton.
 
 ## One list of phases and tools
