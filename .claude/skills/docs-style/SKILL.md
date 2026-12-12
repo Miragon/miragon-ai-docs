@@ -113,7 +113,15 @@ destructive or bulk write (every `admin` write but a suspension) first answers w
 writes only with the token the server signed for that plan, engine and caller. The server spends no
 token, so the same call sent again can write again, as `docs/mcp/operations.md` says since 0.41.0:
 never call it a one-time token. Since 0.39.0 Pulse CLI has no binary and no Homebrew install for
-Intel Macs, which take the npm package or the image.
+Intel Macs, which take the npm package or the image. Since 0.42.0 `pulse completion` prints Pulse
+CLI's shell completion for bash, zsh, fish and PowerShell; the Homebrew formula installs it for
+bash, zsh and fish; it completes groups, commands, options and fixed values, never ids, profile
+names or file names. Since 0.42.0 an engine of the Camunda 7 REST API that accepts only bearer
+tokens connects from Pulse for VS Code, Pulse for Orca and Pulse CLI through a profile with
+`clientCredentials` (Pulse for VS Code takes the secret from Set Credentials, Pulse for Orca from
+its panel's login form, never from `.pulse.json`), and Pulse for VS Code signs a person in for an
+`oauth` profile in the browser. Pulse for Orca signs no one in, and the MCP server refuses such a
+client credentials profile, so never say the server takes it.
 The web app's incident screen (`/app/incidents`) groups every engine's open incidents by process
 and cause; 0.40.0 removed `/app/fleet` and the old cause address. The Pulse page, the Pulse CLI
 page and the Execute page say so, while the landing stays on Camunda 7, CIB seven and Operaton.
