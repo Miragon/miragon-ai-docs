@@ -1,6 +1,6 @@
 <!--
   Contact section ported from the marketing site this one replaces: a
-  Calendly booking calendar and a collapsible mail form.
+  booking calendar and a collapsible mail form.
 
   The form submits to Netlify Forms (AJAX POST, urlencoded). It stays in the
   DOM via v-show, so the prerendered HTML carries the data-netlify markup
@@ -8,24 +8,36 @@
   (landing/BrandContactIsland.astro, client:visible) and never client:only,
   which would leave the form out of the HTML.
 
-  Calendly is gated here, not by the CMP's autoblocker. The consentmanager
-  CMP (data/head.ts) knows Calendly as vendor s1430 but maps none of its
-  domains to it, and with "block unknown" off the autoblocker lets such an
-  embed through once any purpose has consent, which the always-on purposes
-  always have. So the component asks the CMP itself
-  (getCMPData().vendorConsents.s1430) and follows its "consent" and
-  "settings" events:
-  - consent: the component builds the Calendly iframe itself (no widget.js)
-    with data-cmp-ab="1", so the autoblocker leaves it alone;
-  - no consent, or no answer from the CMP within 3 s (blocked or broken):
-    a placeholder with a button that stores the consent (setVendorConsent)
-    and loads the calendar, and a link to the booking page on calendly.com;
-  - consent withdrawn later (the CMP's settings screen): the iframe goes and
-    the placeholder comes back.
-  The frame follows Calendly's calendly.page_height messages, so every
-  bookable day shows without scrolling inside the iframe. Colours come from
-  the site's CSS variables (styles/tokens.css, CI tokens), the Calendly
-  embed included, whose URL colours are read from the tokens when it loads.
+  The calendar is the booking page of Miragon Cal (https://cal.miragon.io,
+  Miragon's own scheduling on Cal.com's community edition), no third party's
+  service: the page loads from cal.miragon.io only, sets only next-auth's
+  CSRF and callback cookies and keeps theme and clock format in
+  localStorage, with no third parties and no tracking (measured 2026-12-06).
+  So it loads without a consent gate.
+
+  The component speaks Cal's embed protocol itself, without embed.js: its
+  own iframe, named cal-embed=<namespace> as embed.js names it, on the
+  page's /embed address. The page in the frame posts each event to this
+  window as { originator: "CAL", fullType: "CAL:<namespace>:<event>", data }
+  and keeps its body invisible until this window answers "__iframeReady"
+  with parentKnowsIframeReady. Only six events count:
+  - __iframeReady: answer with the handshake (again after every reload
+    inside the frame, as the page sends it again);
+  - __dimensionChanged: the frame takes data.iframeHeight, so the booking
+    page shows without scrolling inside the iframe;
+  - linkReady: the calendar shows (the iframe stays hidden until then);
+  - linkFailed: the fallback, a note with a link to the booking page;
+  - __scrollByDistance: Safari cannot scroll this page from inside the
+    frame, so the page asks for it (after a date pick, to the time slots);
+  - __routeChanged: a new step (the form after a time pick) starts at the
+    top of the frame, so that top comes back into view, as embed.js does,
+    unless the page has just scrolled to the time slots.
+  cal.miragon.io lets only allow-listed origins frame it (CSP
+  frame-ancestors), so on deploy previews and localhost the browser blocks
+  the frame. No linkReady within 10 s means the same fallback; a late
+  linkReady still shows the calendar. One live region (role=status) holds
+  "Loading calendar…" and then the fallback, so screen readers hear the
+  change. The fallback's link carries the page's UTM parameters too.
 -->
 <template>
   <section id="contact" class="contact">
@@ -127,24 +139,24 @@
     </div>
 
     <div class="right">
-      <div class="calendlyWrap">
-        <div ref="calendlyRef" class="calendlyFrame" :class="{ ready: calendlyState === 'ready' }">
-          <!-- The iframe goes in here by hand (loadCalendly); Vue renders no child into it. -->
+      <div ref="bookingWrap" class="bookingWrap">
+        <div class="bookingFrame" :class="{ ready: bookingState === 'ready' }" :style="frameStyle">
+          <!-- The iframe goes in here by hand (loadBooking); Vue renders no child into it. -->
           <div ref="frameHost" class="frameHost" />
-          <div v-if="calendlyState === 'consent'" class="calendlyConsent">
-            <p class="consentText">
-              The calendar comes from Calendly, which sets cookies and processes your data in the
-              USA. Loading it stores your consent for Calendly. You can withdraw it at any time in
-              the privacy settings (the icon at the bottom left).
-            </p>
-            <button type="button" class="sendBtn" @click="allowCalendly">Load the calendar</button>
-            <a class="consentLink" :href="CALENDLY_URL" target="_blank" rel="noopener noreferrer"
-              >Book on calendly.com instead</a
-            >
+          <!-- One live region for both messages: it stays in the DOM, so a
+               screen reader hears the change from loading to the fallback. -->
+          <div role="status">
+            <div v-if="bookingState === 'failed'" class="bookingFallback">
+              <p class="fallbackText">
+                The calendar could not load here. You can pick a slot on the booking page instead,
+                which opens in a new tab.
+              </p>
+              <a class="sendBtn" :href="bookingLink" target="_blank" rel="noopener noreferrer"
+                >Open the booking page</a
+              >
+            </div>
+            <p v-else-if="bookingState === 'loading'" class="bookingLoading">Loading calendar…</p>
           </div>
-          <p v-else-if="calendlyState !== 'ready'" class="calendlyLoading" role="status">
-            Loading calendar…
-          </p>
         </div>
       </div>
     </div>
@@ -152,67 +164,58 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue"
+import { computed, onBeforeUnmount, onMounted, ref } from "vue"
 
-const CALENDLY_URL = "https://calendly.com/miragon-ai/miragon-ai-discovery-call"
-// Calendly embed colours ← CI tokens, so the embed follows a token update
-// without a second copy of the values here. The primary stays white: Calendly
-// draws bookable dates in the primary on a tint of itself, which no CI accent
-// clears at WCAG AA there (--cd-gruen 4.1:1, --cd-blau-hell 3.5:1).
-const CALENDLY_COLORS = {
-  background_color: "--cd-schwarz",
-  text_color: "--cd-weiss",
-  primary_color: "--cd-weiss",
-} as const
-// The page parameters widget.js passes on to Calendly (getUtmParamsFromHost).
-const UTM_PARAMS = [
-  "utm_campaign",
-  "utm_source",
-  "utm_medium",
-  "utm_content",
-  "utm_term",
-  "salesforce_uuid",
-] as const
+// Miragon Cal: the booking page of the 30-minute call.
+const CAL_ORIGIN = "https://cal.miragon.io"
+const BOOKING_URL = `${CAL_ORIGIN}/dominik-horn/30min`
+// The embed's namespace: the iframe's name and the middle of each event's
+// fullType (CAL:<namespace>:<event>), so only this embed's events count.
+const NAMESPACE = "miragon-ai"
+const EVENT_PREFIX = `CAL:${NAMESPACE}:`
+// The answer to __iframeReady. The page accepts it only from window.parent.
+const HANDSHAKE = { originator: "CAL", method: "parentKnowsIframeReady" } as const
+// The page parameters Cal stores on the booking, so a booking keeps its campaign.
+const UTM_PARAMS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"] as const
+// The frame never grows past this, whatever the page reports; beyond it the
+// page scrolls inside the frame. Before the first report, the CSS height holds.
+const FRAME_MAX = 4000
+// No linkReady by then (the frame blocked, offline, Cal down): the fallback.
+const READY_TIMEOUT = 10_000
+// A new step brings the frame's top back when at least this share of the
+// frame is above the viewport (embed.js's rule).
+const ROUTE_HIDDEN_SHARE = 0.25
+// How long a new step waits before it scrolls: a date pick makes the page in
+// the frame scroll to the time slots itself (Chromium) or ask for it
+// (__scrollByDistance, Safari) right after __routeChanged, and that scroll wins.
+const ROUTE_SCROLL_DELAY = 300
 
-/**
- * A token's colour as the 6-digit hex (no "#") Calendly takes, or null when
- * the token is not a hex colour. The token file writes #FFFFFF, but the
- * production build minifies that to #fff, and getComputedStyle hands back
- * the minified text: only accepting six digits dropped text_color and
- * primary_color from the live URL (issue #30). So #rgb and #rgba expand,
- * #rrggbbaa loses its alpha, which Calendly cannot take.
- */
-function calendlyHex(value: string): string | null {
-  const match = /^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(value.trim())
-  if (!match) return null
-  const hex = match[1].toLowerCase()
-  const long = hex.length <= 4 ? [...hex].map((digit) => digit + digit).join("") : hex
-  return long.slice(0, 6)
-}
-
-function calendlyUrl(el: HTMLElement): string {
-  const style = getComputedStyle(el)
-  const params = new URLSearchParams()
-  for (const [param, token] of Object.entries(CALENDLY_COLORS)) {
-    const hex = calendlyHex(style.getPropertyValue(token))
-    if (hex) params.set(param, hex)
-    else if (import.meta.env.DEV)
-      console.warn(`Calendly ${param}: ${token} is not a hex colour, Calendly uses its default`)
-  }
-  // What widget.js adds for an inline embed (getQuery): embed_domain,
-  // embed_type and the page's UTM parameters, so a booking keeps its
-  // campaign. hide_gdpr_banner is a Calendly URL option, not from widget.js:
-  // it drops Calendly's own cookie banner (a second one on the page), since
-  // the visitor has consented to Calendly before this URL loads.
-  params.set("embed_domain", location.host)
-  params.set("embed_type", "Inline")
+/** The address with the page's UTM parameters added, which Cal stores on the booking. */
+function withPageUtm(address: string): URL {
+  const url = new URL(address)
   const page = new URLSearchParams(location.search)
   for (const key of UTM_PARAMS) {
     const value = page.get(key)
-    if (value) params.set(key, value)
+    if (value) url.searchParams.set(key, value)
   }
-  params.set("hide_gdpr_banner", "1")
-  return `${CALENDLY_URL}?${params}`
+  return url
+}
+
+/** The booking page's embed address: dark like the site, the month view, the page's UTM parameters. */
+function bookingSrc(): string {
+  const url = withPageUtm(`${BOOKING_URL}/embed`)
+  const params = url.searchParams
+  params.set("embed", NAMESPACE)
+  params.set("embedType", "inline")
+  params.set("theme", "dark")
+  params.set("ui.color-scheme", "dark")
+  params.set("layout", "month_view")
+  return url.toString()
+}
+
+/** Smooth, unless the visitor asks for reduced motion. */
+function scrollBehavior(): ScrollBehavior {
+  return matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
 }
 
 const mailOpen = ref(false)
@@ -222,12 +225,23 @@ const message = ref("")
 const sent = ref(false)
 const submitting = ref(false)
 const error = ref<string | null>(null)
-// pending: the CMP has not answered yet. consent: the placeholder asks for
-// consent. loading: the iframe is in, Calendly has not loaded yet. ready.
-const calendlyState = ref<"pending" | "consent" | "loading" | "ready">("pending")
+// loading: the page in the frame has not reported linkReady yet. ready: the
+// calendar shows. failed: linkFailed, or no linkReady within READY_TIMEOUT.
+const bookingState = ref<"loading" | "ready" | "failed">("loading")
+// The height the page reports (__dimensionChanged), null before the first report.
+const frameHeight = ref<number | null>(null)
+// The frame takes that height while it loads and shows; the fallback keeps the CSS height.
+const frameStyle = computed(() =>
+  bookingState.value !== "failed" && frameHeight.value
+    ? { height: `${frameHeight.value}px` }
+    : undefined,
+)
+// The fallback's link: the plain booking page in the prerendered HTML, with
+// the page's UTM parameters once mounted.
+const bookingLink = ref(BOOKING_URL)
 const formRef = ref<HTMLFormElement>()
-const calendlyRef = ref<HTMLDivElement>()
 const frameHost = ref<HTMLDivElement>()
+const bookingWrap = ref<HTMLDivElement>()
 
 function toggleMail() {
   mailOpen.value = !mailOpen.value
@@ -260,154 +274,127 @@ async function handleSend() {
   }
 }
 
-// Calendly is vendor s1430 in the consentmanager CMP (data/head.ts).
-const CALENDLY_VENDOR = "s1430"
-// "consent" fires on every decision, on setVendorConsent and on each load
-// with a stored choice; "settings" once the CMP has its configuration.
-const CMP_EVENTS = ["consent", "settings"] as const
-// The frame follows Calendly's page height, from the height it has before
-// Calendly reports one up to a cap for a long page, which then scrolls.
-const FRAME_MIN = 640
-const FRAME_MAX = 1400
-
-type Cmp = (command: string, parameter?: unknown, callback?: unknown) => unknown
-interface CmpData {
-  vendorConsents?: Record<string, boolean> | null
-}
-
-function cmpApi(): Cmp | undefined {
-  const api = (window as unknown as { __cmp?: unknown }).__cmp
-  return typeof api === "function" ? (api as Cmp) : undefined
-}
-
-/** The CMP's consent for Calendly: null while the CMP loads or when it is missing. */
-function cmpConsent(): boolean | null {
-  try {
-    const consents = (cmpApi()?.("getCMPData") as CmpData | undefined)?.vendorConsents
-    if (!consents || typeof consents !== "object") return null
-    return consents[CALENDLY_VENDOR] === true
-  } catch {
-    return null
-  }
-}
-
 let iframe: HTMLIFrameElement | undefined
-// The CMP's last answer. Only a false after a true withdraws the consent:
-// a visitor who loads the calendar with the button while a blocker keeps
-// the CMP from storing that keeps the calendar.
-let lastConsent: boolean | null = null
-let frameHeight = FRAME_MIN
-let focusWhenReady = false
-let fallbackTimer: ReturnType<typeof setTimeout> | undefined
-let unmounted = false
+let readyTimer: ReturnType<typeof setTimeout> | undefined
+let routeTimer: ReturnType<typeof setTimeout> | undefined
 
-function loadCalendly() {
+function startReadyTimer() {
+  clearTimeout(readyTimer)
+  readyTimer = setTimeout(() => {
+    if (bookingState.value === "loading") bookingState.value = "failed"
+  }, READY_TIMEOUT)
+}
+
+function loadBooking() {
   const host = frameHost.value
   if (!host || iframe) return
   iframe = document.createElement("iframe")
-  // Before src: the autoblocker leaves an element with data-cmp-ab alone.
+  // Before src: the consentmanager autoblocker (data/head.ts) leaves an
+  // element with data-cmp-ab alone. The booking page is Miragon's own and
+  // needs no consent, so the autoblocker must not hold it back.
   iframe.setAttribute("data-cmp-ab", "1")
-  iframe.setAttribute("title", "Book a call with Miragon on Calendly")
-  iframe.addEventListener("load", markReady, { once: true })
-  iframe.setAttribute("src", calendlyUrl(host))
+  iframe.name = `cal-embed=${NAMESPACE}`
+  iframe.title = "Book a call with Miragon"
+  iframe.src = bookingSrc()
   host.appendChild(iframe)
-  calendlyState.value = "loading"
+  startReadyTimer()
 }
 
-function markReady() {
-  if (!iframe || calendlyState.value !== "loading") return
-  calendlyState.value = "ready"
-  // After the button, focus goes on to the calendar, unless the visitor
-  // has moved on in the meantime.
-  const active = document.activeElement
-  if (focusWhenReady && (!active || active === document.body)) iframe.focus({ preventScroll: true })
-  focusWhenReady = false
+/**
+ * A new step in the frame (__routeChanged). When at least a quarter of the
+ * frame is above the viewport, its top comes back into view, below the
+ * sticky header (the page's scroll-padding-top). It waits ROUTE_SCROLL_DELAY
+ * and lets go if the page has scrolled by then: after a date pick the page in
+ * the frame scrolls to the time slots, and that scroll stays.
+ */
+function onRouteChanged() {
+  const wrap = bookingWrap.value
+  if (!wrap) return
+  const { top, height } = wrap.getBoundingClientRect()
+  if (top >= 0 || -top / height < ROUTE_HIDDEN_SHARE) return
+  const scrollY = window.scrollY
+  clearTimeout(routeTimer)
+  routeTimer = setTimeout(() => {
+    if (window.scrollY === scrollY)
+      wrap.scrollIntoView({ behavior: scrollBehavior(), block: "start" })
+  }, ROUTE_SCROLL_DELAY)
 }
 
-function unloadCalendly() {
-  iframe?.remove()
-  iframe = undefined
-  frameHeight = FRAME_MIN
-  calendlyRef.value?.style.removeProperty("height")
-  calendlyState.value = "consent"
-}
-
-function syncCalendly() {
-  if (unmounted) return
-  const consent = cmpConsent()
-  if (consent === true) loadCalendly()
-  else if (consent === false) {
-    if (iframe && lastConsent === true) unloadCalendly()
-    else if (calendlyState.value === "pending") calendlyState.value = "consent"
+/**
+ * An event from the booking page in our frame: from cal.miragon.io, from this
+ * iframe, with originator CAL and this namespace in fullType (stricter than
+ * embed.js, which reads only fullType). Everything else, other events and any
+ * booking data included, is ignored.
+ */
+function onCalMessage(event: MessageEvent) {
+  const frame = iframe?.contentWindow
+  if (!frame || event.source !== frame || event.origin !== CAL_ORIGIN) return
+  const msg: unknown = event.data
+  if (typeof msg !== "object" || !msg) return
+  const { originator, fullType, data } = msg as {
+    originator?: unknown
+    fullType?: unknown
+    data?: unknown
   }
-  if (consent !== null) lastConsent = consent
-}
-
-function allowCalendly() {
-  focusWhenReady = true
-  try {
-    // Stores the consent in the CMP (and fires "consent"), so the calendar
-    // loads at once on the next visit.
-    cmpApi()?.("setVendorConsent", [CALENDLY_VENDOR, 1])
-  } catch {
-    /* the click is the consent: load anyway */
-  }
-  lastConsent = cmpConsent() ?? lastConsent
-  loadCalendly()
-}
-
-/** Calendly's calendly.page_height message (what widget.js uses for its resize option). */
-function onCalendlyMessage(event: MessageEvent) {
-  if (event.origin !== "https://calendly.com" || !iframe || event.source !== iframe.contentWindow)
+  if (originator !== "CAL" || typeof fullType !== "string" || !fullType.startsWith(EVENT_PREFIX))
     return
-  const data: unknown = event.data
-  if (typeof data !== "object" || !data) return
-  const { event: name, payload } = data as { event?: unknown; payload?: { height?: unknown } }
-  if (name !== "calendly.page_height") return
-  const height = Number.parseFloat(String(payload?.height))
-  const frame = calendlyRef.value
-  if (!Number.isFinite(height) || !frame) return
-  const clamped = Math.min(Math.max(Math.ceil(height), FRAME_MIN), FRAME_MAX)
-  if (clamped === frameHeight) return
-  frameHeight = clamped
-  frame.style.height = `${clamped}px`
-  // Each step (a day's times, the form) starts at the top of the frame. When
-  // the visitor works in the calendar and that top has scrolled out of
-  // sight, bring it back, as widget.js does.
-  if (document.activeElement === iframe && frame.getBoundingClientRect().top < 0)
-    frame.scrollIntoView({ block: "start" })
+  switch (fullType.slice(EVENT_PREFIX.length)) {
+    case "__iframeReady":
+      frame.postMessage(HANDSHAKE, CAL_ORIGIN)
+      // A reload inside the frame: the page is invisible again until its
+      // next linkReady, so "Loading calendar…" comes back, with a new timeout.
+      if (bookingState.value === "ready") {
+        bookingState.value = "loading"
+        startReadyTimer()
+      }
+      break
+    case "__dimensionChanged": {
+      const height = (data as { iframeHeight?: unknown } | null)?.iframeHeight
+      if (typeof height === "number" && Number.isFinite(height) && height > 0)
+        frameHeight.value = Math.min(Math.ceil(height), FRAME_MAX)
+      break
+    }
+    case "linkReady":
+      clearTimeout(readyTimer)
+      bookingState.value = "ready"
+      break
+    case "linkFailed":
+      clearTimeout(readyTimer)
+      bookingState.value = "failed"
+      break
+    case "__scrollByDistance": {
+      // Safari: the time slots are data.distance below the frame's top, and
+      // the page in the frame cannot scroll this page. Scroll it here,
+      // instead of the pending step scroll, so the slots land below the
+      // sticky header (the page's scroll-padding-top) wherever the frame is.
+      const distance = (data as { distance?: unknown } | null)?.distance
+      if (typeof distance === "number" && Number.isFinite(distance) && iframe) {
+        clearTimeout(routeTimer)
+        const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
+        const top = iframe.getBoundingClientRect().top + distance - (padding || 0)
+        window.scrollBy({ top, behavior: scrollBehavior() })
+      }
+      break
+    }
+    case "__routeChanged":
+      onRouteChanged()
+      break
+  }
 }
 
 onMounted(() => {
-  window.addEventListener("message", onCalendlyMessage)
-  const api = cmpApi()
-  for (const name of CMP_EVENTS) {
-    try {
-      api?.("addEventListener", [name, syncCalendly, false], null)
-    } catch {
-      /* noop */
-    }
-  }
-  syncCalendly()
-  // No answer from the CMP (blocked, slow or broken): the placeholder, not
-  // an endless "Loading calendar…". A later consent event still loads it.
-  fallbackTimer = setTimeout(() => {
-    if (calendlyState.value === "pending") calendlyState.value = "consent"
-  }, 3000)
+  bookingLink.value = withPageUtm(BOOKING_URL).toString()
+  // Before the iframe gets its src, so no __iframeReady is lost.
+  window.addEventListener("message", onCalMessage)
+  loadBooking()
 })
 
 onBeforeUnmount(() => {
-  unmounted = true
-  clearTimeout(fallbackTimer)
-  window.removeEventListener("message", onCalendlyMessage)
-  const api = cmpApi()
-  for (const name of CMP_EVENTS) {
-    try {
-      api?.("removeEventListener", [name, syncCalendly, false], null)
-    } catch {
-      /* noop */
-    }
-  }
+  clearTimeout(readyTimer)
+  clearTimeout(routeTimer)
+  window.removeEventListener("message", onCalMessage)
+  iframe?.remove()
+  iframe = undefined
 })
 </script>
 
@@ -570,6 +557,8 @@ onBeforeUnmount(() => {
   color: var(--site-button-text);
   font-size: 14px;
   font-weight: 600;
+  /* Also the fallback's link, which .prose would underline. */
+  text-decoration: none;
   cursor: pointer;
   transition:
     background var(--cd-motion-fast) var(--cd-ease),
@@ -632,9 +621,10 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 
-/* The ground is the page's (--cd-schwarz on screen, the same black as
-   Calendly's background_color); printing falls back to the light role. */
-.calendlyWrap {
+/* Cal's embed page has no background of its own, so the box's ground shows
+   through: the page's (--cd-schwarz on screen); printing falls back to the
+   light role. */
+.bookingWrap {
   position: relative;
   border: 1px solid var(--site-border);
   border-radius: var(--cd-radius-lg);
@@ -642,7 +632,7 @@ onBeforeUnmount(() => {
   background: var(--site-bg);
 }
 /* Brand gradient across the top edge of the frame */
-.calendlyWrap::before {
+.bookingWrap::before {
   content: "";
   position: absolute;
   top: 0;
@@ -653,8 +643,9 @@ onBeforeUnmount(() => {
   background: var(--cd-gradient-brand);
 }
 
-/* 640px until Calendly reports its page height (onCalendlyMessage). */
-.calendlyFrame {
+/* 640px until the booking page reports its height (onCalMessage), and for
+   the fallback. */
+.bookingFrame {
   position: relative;
   height: 640px;
 }
@@ -664,19 +655,20 @@ onBeforeUnmount(() => {
   inset: 0;
 }
 /* The iframe is built by hand, so it carries no scope attribute. It stays
-   invisible until it has loaded, with "Loading calendar…" on top. */
+   hidden until the booking page reports linkReady, with "Loading calendar…"
+   or the fallback on top, as embed.js keeps it, so no blank frame shows. */
 .frameHost :deep(iframe) {
   display: block;
   width: 100%;
   height: 100%;
   border: 0;
-  opacity: 0;
+  visibility: hidden;
 }
-.calendlyFrame.ready .frameHost :deep(iframe) {
-  opacity: 1;
+.bookingFrame.ready .frameHost :deep(iframe) {
+  visibility: visible;
 }
 
-.calendlyConsent {
+.bookingFallback {
   position: absolute;
   inset: 0;
   display: flex;
@@ -686,24 +678,15 @@ onBeforeUnmount(() => {
   gap: 16px;
   padding: 32px;
 }
-.consentText {
+.fallbackText {
   margin: 0;
   max-width: 46ch;
   font-size: 15px;
   line-height: 1.6;
   color: var(--site-text-2);
 }
-.consentLink {
-  font-size: 14px;
-  color: var(--site-accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.consentLink:hover {
-  color: var(--site-text-1);
-}
 
-.calendlyLoading {
+.bookingLoading {
   position: absolute;
   inset: 0;
   display: flex;
