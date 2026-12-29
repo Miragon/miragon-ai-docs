@@ -11,7 +11,7 @@ import { join, relative } from "node:path"
 const ROOT = new URL("..", import.meta.url).pathname
 const SKILL = ".claude/skills/docs-style/SKILL.md"
 // Not pages: the repo's own docs.
-const NOT_PAGES = new Set(["README.md", "CLAUDE.md"])
+const NOT_PAGES = new Set(["README.md", "AGENTS.md", "CLAUDE.md"])
 // Not page sources: the build output, static files, packages, and dot
 // directories (.git, .claude, .astro, .netlify, .github).
 const SKIP = new Set(["dist", "public", "node_modules"])
