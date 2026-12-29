@@ -498,7 +498,7 @@ reads `.miragon/brand.json`, which switches the German-only rules off.
 
 Counted like `wc -l`, frontmatter included. When a page approaches its budget, condense it.
 `scripts/check-page-budgets.mjs` reads this table and checks every `.md` and `.mdx` file outside
-`dist/`, `public/`, `node_modules/` and the dot directories, except `README.md` and `CLAUDE.md`. The
+`dist/`, `public/`, `node_modules/` and the dot directories, except `README.md`, `AGENTS.md` and `CLAUDE.md`. The
 first matching row wins, so specific paths stay above the globs that also cover them; `*` matches
 within one path segment. Every page needs a row or a glob that covers it.
 
@@ -512,7 +512,7 @@ within one path segment. Every page needs a row or a glob that covers it.
 | The Pulse playground's seed data changes                                                      | The numbers in `src/components/hero/PulseChat.astro`                                                                                                                               |
 | A phase gains, loses or renames a tool                                                        | `src/data/lifecycle.ts` first, then the phase page, the tool page, the landing and the table in `README.md`                                                                        |
 | A page moves                                                                                  | Budget row, a 301 in `netlify.toml`, an entry in `scripts/url-map.json`, every link to it                                                                                          |
-| A repo turns public or private                                                                | Every link to it, the private-repo lists in `CLAUDE.md` and under [Voice](#voice), every `start`, status line or card that names its visibility                                    |
+| A repo turns public or private                                                                | Every link to it, the private-repo lists in `AGENTS.md` and under [Voice](#voice), every `start`, status line or card that names its visibility                                    |
 | The agreed value proposition changes                                                          | Landing and phase pages                                                                                                                                                            |
 | Pulse: new or removed tool, module or skill                                                   | Pulse's tool page, every phase page and landing line that names it, the identifier table and the Decisions here and in `README.md`, then the refs check                            |
 | A tool's docs site adds, renames or moves pages or anchors                                    | `start` in `src/data/lifecycle.ts`, the tool page's hero action, Get started band and `docs` cards, every phase page that links it, for Pulse also the redirects in `netlify.toml` |
